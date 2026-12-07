@@ -417,3 +417,92 @@
 .ending-actions button:hover { color: var(--ink); border-color: var(--muted); }
 .ending-actions .ending-primary { border-color: var(--cyan); color: var(--cyan); background: rgba(101, 213, 207, .08); }
 .ending-actions .ending-primary:hover { background: var(--cyan); color: #000; }
+
+
+/* ---------------------------------------------------------------
+   CELULAR / TOQUE
+   --------------------------------------------------------------- */
+html, body { height: 100%; }
+.stage { height: 100vh; height: 100dvh; }
+[data-input="touch"] button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+[data-input="touch"] .vn-art-container .hotspot-mark { animation-duration: 2.6s; }
+
+/* Aviso de girar o aparelho: celular em pé */
+.rotate-overlay { display: none; }
+@media (orientation: portrait) and (max-width: 600px) {
+  [data-input="touch"] .rotate-overlay {
+    position: fixed; inset: 0; z-index: 999;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+    background: #030809; color: var(--ink);
+    font: 700 12px ui-monospace, monospace; letter-spacing: .18em; text-align: center;
+  }
+  [data-input="touch"] .rotate-overlay small { color: #536466; font-size: 10px; }
+  [data-input="touch"] .rotate-phone {
+    width: 34px; height: 58px; border: 2px solid var(--cyan); border-radius: 6px;
+    box-shadow: 0 0 14px rgba(101, 213, 207, .25);
+    animation: rotatePhone 2.4s ease-in-out infinite;
+  }
+}
+@keyframes rotatePhone { 0%, 25% { transform: rotate(0); } 55%, 80% { transform: rotate(-90deg); } 100% { transform: rotate(0); } }
+
+/* Celular deitado (tela baixa): layout compacto */
+@media (orientation: landscape) and (max-height: 500px) {
+  body { overflow: hidden; }
+  .stage { min-height: 0; }
+
+  header { top: 8px; padding-bottom: 6px; font-size: 9px; left: 3vw; right: 3vw; }
+  footer { bottom: 4px; min-height: 0; padding-top: 4px; gap: 8px; left: 3vw; right: 3vw; font-size: 10px; }
+  footer .progress { display: none; }
+  footer button { padding: 8px 6px; }
+  footer > span { font-size: 9px; }
+
+  .viewport { top: 36px; bottom: 44px; left: 3vw; right: 3vw; }
+  .s2 .viewport { top: 36px; bottom: 10px; }
+
+  .eye { margin-bottom: 8px; font-size: 9px; }
+
+  /* duas colunas de volta onde a largura permite */
+  .menu, .decision, .creator, .hierarchy, .incident-screen { grid-template-columns: 1fr 1fr; gap: 4vw; }
+  .s2 .menu { grid-template-columns: 1fr 1fr; gap: 4vw; }
+  .s2 .menu nav { padding-left: 3vw; }
+  footer button[data-sound] { display: inline-block !important; }
+  footer button[data-sound] { margin-left: auto; }
+  .character-select { grid-template-columns: 1fr 1fr; }
+  .consequence-path { grid-template-columns: 1fr 40px 1fr; }
+  .consequence-path > i { transform: none; height: auto; }
+  .story-axis { grid-template-columns: 1fr minmax(90px, .4fr) 1fr; }
+  .premise { grid-template-columns: .7fr 1.3fr; gap: 4vw; }
+  .effect-grid { grid-template-columns: repeat(4, 1fr); }
+
+  .brand h1 { font-size: clamp(40px, 15vh, 80px); margin: 2vh 0; }
+  .menu nav button { padding: 8px 8px; }
+  .menu nav small { display: none; }
+  .story h2, .perspective-screen h2, .editorial h2, .how h2 { font-size: clamp(24px, 11vh, 52px); }
+  .incident-screen h2, .creator h2, .ending h2 { font-size: clamp(28px, 13vh, 62px); }
+  .result-title h2, .incident h2 { font-size: clamp(22px, 9vh, 40px); margin-bottom: 8px; }
+  .logline, .opening, .incident > p, .order > p, .how > p, .note { font-size: 13px; line-height: 1.45; margin-top: 1.5vh; margin-bottom: 1.5vh; }
+  .story blockquote, .order blockquote, .premise blockquote, .file blockquote { font-size: 15px; margin-top: 2vh; }
+  .character-select button { padding: 12px 14px; }
+  .character-select button strong { font-size: 24px; margin-bottom: 4px; }
+  .character-select button p { font-size: 12px; }
+  .choice { padding: 12px; }
+  .choice h3 { font-size: 16px; margin-bottom: 8px; }
+  .choice button { padding: 8px 10px; margin: 5px 0; grid-template-columns: 30px 1fr; }
+  .choice button strong { font-size: 13px; }
+  .choice button small { font-size: 10px; }
+  .consequence-path article { padding: 12px; }
+  .consequence-path p { font-size: 13px; margin-top: 8px; }
+
+  /* Cena jogável: arte à esquerda, diálogo à direita */
+  .vn-scene { grid-template-rows: 1fr; grid-template-columns: 1.55fr 1fr; gap: 10px; height: 100%; min-height: 0; max-height: none; }
+  .vn-scene .vn-environment { min-height: 0; }
+  .vn-dialogue-box { padding: 12px 14px; gap: 8px; overflow-y: auto; }
+  .vn-text { font-size: 13px; line-height: 1.45; min-height: 0; }
+  .vn-controls { flex-direction: column; align-items: stretch; gap: 8px; }
+  .vn-btn { padding: 10px 12px; }
+
+  /* Abertura */
+  .opening-title .massive { font-size: clamp(36px, min(8.4vw, 20vh), 128px) !important; }
+  .opening-title { top: 14vh !important; }
+  .opening-skip { padding: 10px 14px; }
+}

@@ -2,7 +2,10 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="screen-orientation" content="landscape">
   <title>Data Valley — Pitch Lab</title>
   <meta name="description" content="Pitch narrativo interativo do Data Valley.">
   <link rel="stylesheet" href="./style.css">
@@ -19,6 +22,12 @@
     <section id="viewport" class="viewport"></section>
     <footer id="footer" hidden></footer>
   </main>
+  <!-- celular em pé: pede para girar o aparelho -->
+  <div class="rotate-overlay" aria-live="polite">
+    <i class="rotate-phone" aria-hidden="true"></i>
+    <strong>GIRE O APARELHO</strong>
+    <small>ROTATE YOUR DEVICE</small>
+  </div>
   <script src="./script.js"></script>
 </body>
 </html>

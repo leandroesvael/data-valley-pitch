@@ -4,6 +4,54 @@ const footer=document.querySelector("#footer");
 
 let protagonist="ALEX"; // "ALEX" | "EDUARDO"
 
+// --- DISPOSITIVO ---
+// Tela de toque (celular/tablet): textos de instrução falam em "toque",
+// e celulares exigem a tela deitada (ver .rotate-overlay em style.css).
+const isTouchDevice =
+  matchMedia("(pointer: coarse)").matches ||
+  (navigator.maxTouchPoints > 0 && matchMedia("(hover: none)").matches);
+
+document.documentElement.dataset.input = isTouchDevice ? "touch" : "pointer";
+
+const hint = (keyboardText, touchText) =>
+  isTouchDevice ? touchText : keyboardText;
+
+// No primeiro toque: tela cheia + orientação deitada (quando o navegador
+// permite) e libera os áudios, que no celular só tocam após um gesto.
+async function prepareMobileSession() {
+  if (!isTouchDevice) return;
+
+  try {
+    if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+      await document.documentElement.requestFullscreen({ navigationUI: "hide" });
+    }
+  } catch {}
+
+  try {
+    await screen.orientation?.lock?.("landscape");
+  } catch {}
+}
+
+function unlockAudio(list) {
+  try { audioCtx.resume?.(); } catch {}
+
+  list.forEach(audio => {
+    const volume = audio.volume;
+    audio.muted = true;
+
+    audio.play()
+      .then(() => {
+        audio.pause();
+        audio.currentTime = 0;
+        audio.muted = false;
+        audio.volume = volume;
+      })
+      .catch(() => {
+        audio.muted = false;
+      });
+  });
+}
+
 // --- SISTEMA DE ÁUDIO (Web Audio API) ---
 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
@@ -253,8 +301,8 @@ const templates = {
         <small id="preload-label">${preloadLabel()}</small>
       </div>
 
-      <strong>PRESSIONE QUALQUER TECLA</strong>
-      <small class="start-sub">PRESS ANY KEY</small>
+      <strong>${hint("PRESSIONE QUALQUER TECLA", "TOQUE PARA COMEÇAR")}</strong>
+      <small class="start-sub">${hint("PRESS ANY KEY", "TAP TO START")}</small>
     </button>
   `,
 
@@ -294,7 +342,7 @@ const templates = {
       </div>
 
       <button class="opening-skip" disabled>
-        ENTER · ACESSAR MENU
+        ${hint("ENTER · ACESSAR MENU", "TOQUE · ACESSAR MENU")}
       </button>
     </div>
   `,
@@ -327,7 +375,7 @@ const templates = {
           </button>
         `).join("")}
 
-        <p>↑ ↓ NAVEGAR · ENTER INICIAR CAPÍTULO</p>
+        <p>${hint("↑ ↓ NAVEGAR · ENTER INICIAR CAPÍTULO", "TOQUE PARA INICIAR O CAPÍTULO")}</p>
       </nav>
     </div>
   `,
@@ -414,7 +462,7 @@ const templates = {
         </button>
 
         <p class="select-hint">
-          CLIQUE PARA SELECIONAR · CLIQUE DE NOVO OU ENTER PARA CONFIRMAR
+          ${hint("CLIQUE PARA SELECIONAR · CLIQUE DE NOVO OU ENTER PARA CONFIRMAR", "TOQUE PARA SELECIONAR · TOQUE DE NOVO PARA CONFIRMAR")}
         </p>
       </div>
     </div>
@@ -561,7 +609,7 @@ const templates = {
             CONFIRMAR ${currentChoices[selected]?.key || ""} →
           </button>
 
-          <p>CLIQUE PARA SELECIONAR · CLIQUE DE NOVO OU ENTER PARA CONFIRMAR</p>
+          <p>${hint("CLIQUE PARA SELECIONAR · CLIQUE DE NOVO OU ENTER PARA CONFIRMAR", "TOQUE PARA SELECIONAR · TOQUE DE NOVO PARA CONFIRMAR")}</p>
         </div>
       </div>
     `;
@@ -1362,7 +1410,7 @@ function buttonLabel() {
 
   const isLast = dialogueStep === currentSequence().length - 1;
 
-  if (!isLast) return "AVANÇAR [ESPAÇO] →";
+  if (!isLast) return hint("AVANÇAR [ESPAÇO] →", "AVANÇAR →");
 
   return missingClues().length
     ? "EXAMINE A CENA ◇"
@@ -1708,10 +1756,10 @@ function renderFooter() {
       ${muted ? "SOM OFF" : "SOM ON"}
     </button>
 
-    <button data-menu>M MENU</button>
+    ${isTouchDevice ? "" : "<button data-menu>M MENU</button>"}
 
     <button ${enterActionAttr}>
-      ENTER AVANÇAR →
+      ${hint("ENTER AVANÇAR →", "AVANÇAR →")}
     </button>
   `;
 }
@@ -1772,6 +1820,9 @@ function bind() {
     .querySelector(".start-screen")
     ?.addEventListener("click", () => {
       if (!preload.ready) return;
+
+      prepareMobileSession();
+      unlockAudio([somRua, somRachadura, somRising, somTitle]);
 
       sounds.advance();
       setScreen(1);
