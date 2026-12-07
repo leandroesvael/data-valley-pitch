@@ -36,7 +36,7 @@
   <title
      id="title">Eduardo observa a cidade do último andar da NovaBank</title>
   <desc
-     id="desc">Cena executiva noturna em pixel art. Eduardo aparece de costas no terço esquerdo, fora de foco, enquanto uma janela panorâmica revela o horizonte e as linhas da cidade vistas do topo.</desc>
+     id="desc">Cena executiva noturna em pixel art. Eduardo está em pé no terço esquerdo, de camisa branca com as mangas dobradas e as mãos nos bolsos, em três quartos de costas, voltado para a janela panorâmica, observando o horizonte e as linhas da cidade.</desc>
   <defs
      id="defs10">
     <pattern
@@ -621,9 +621,9 @@
        points="781,29 126,29 116,18 792,18 "
        fill="#35434a"
        id="polygon63" />
-    <!-- caixilho inferior interrompido atrás de Eduardo para não atravessar sua silhueta -->
+    <!-- caixilho inferior contínuo: Eduardo em pé fica à frente dele -->
     <polygon
-       points="154,367 116,369 116,357 154,356 "
+       points="323,362 116,369 116,357 323,351 "
        fill="#35434a"
        id="polygon64" />
     <polygon
@@ -631,219 +631,90 @@
        fill="#35434a"
        id="polygon65" />
   </g>
-  <!-- EDUARDO, TERÇO ESQUERDO, SEM ROSTO EM EVIDÊNCIA -->
-  <g
-     id="eduardo-character"
-     transform="matrix(0.82,0,0,0.82,1.8937338,55.926133)">
-    <g
-       id="eduardo-breath"
-       transform="translate(1.0859508,-0.72396717)">
-      <animateTransform
-         attributeName="transform"
-         type="translate"
-         values="0 0;0 -1;0 0"
-         dur="6.4s"
-         repeatCount="indefinite" />
-      <!-- cadeira executiva atrás do corpo -->
-      <g
-         id="executive-chair">
-        <path
-           d="m 172,286 q 2,-40 30,-51 h 74 q 28,9 30,51 l 12,124 H 160 Z"
-           fill="#050b0e"
-           stroke="#35434a"
-           stroke-width="4"
-           id="path65" />
-        <path
-           d="m 146,340 h 20 l 14,33 m 152,-33 h -20 l -14,33"
-           fill="none"
-           stroke="#173b4a"
-           stroke-width="4"
-           opacity="0.72"
-           id="path66" />
-        <path
-           d="M 162,405 H 316"
-           stroke="#102f3b"
-           stroke-width="5"
-           id="path67" />
+  <!-- EDUARDO EM PÉ, CAMISA BRANCA COM MANGAS DOBRADAS, MÃOS NOS BOLSOS, 3/4 DE COSTAS E DE LADO, TODO VOLTADO PARA A CIDADE -->
+  <!-- postura vertical e altiva: peito estufado, lombar levemente arqueada, queixo erguido -->
+  <g id="eduardo-character">
+    <g id="eduardo-breath">
+      <animateTransform attributeName="transform" type="translate" values="0 0;0 -1;0 0" dur="6.4s" repeatCount="indefinite" />
+
+      <!-- CORPO v3: proporções em relação à cabeça (~58px). Ombro ~2 larguras de cabeça,
+           cintura mais estreita, paletó abrindo no quadril; cotovelos na altura da cintura -->
+      <!-- mais baixo e mais forte: tronco/braços 12% mais curtos e 12% mais largos, base fixa na mesa -->
+      <!-- CAMISA BRANCA (sem paletó), mangas dobradas no antebraço, mãos nos bolsos. Base fixa na mesa.
+           Branco em cinzas frios (noite); luz da cidade pela direita -->
+      <g id="eduardo-body" transform="translate(212 362) scale(1.12 0.88) translate(-212 -362)">
+        <!-- BRAÇO ESQUERDO (distante): cai reto; antebraço vai ao bolso da frente, atrás do quadril -->
+        <path id="eduardo-far-forearm" d="M168 287Q176 285 184 282L188 298Q181 303 174 304Z" fill="#574936" />
+        <path id="eduardo-far-sleeve" d="M190 168Q176 170 168 180Q162 190 161 202L160 238C159 252 161 262 164 270L180 264C177 256 175 248 176 240L177 216Q178 202 183 194Q187 187 192 184Z" fill="#5f6a69" />
+        <path id="eduardo-far-elbow-fold" d="M161 246Q165 250 170 249M162 256Q166 259 171 258" fill="none" stroke="#4f5b5b" stroke-width="1.5" opacity=".8" />
+        <path id="eduardo-far-sleeve-roll" d="M163 268Q171 264 180 263L184 282Q176 286 168 288Z" fill="#6c7776" />
+        <path id="eduardo-far-sleeve-roll-fold" d="M166 277Q174 274 182 273" fill="none" stroke="#56615f" stroke-width="1.5" />
+
+        <!-- CALÇA E CINTO -->
+        <path id="eduardo-trousers" d="M181 309Q216 316 251 307Q258 312 263 321Q264 330 261 340L260 362L176 362L178 336Z" fill="#0d1a20" />
+        <path id="eduardo-trousers-seam" d="M213 316L212 362" fill="none" stroke="#16262d" stroke-width="1.5" />
+        <path id="eduardo-belt-loop" d="M236 303L240 302L240 311L236 312Z" fill="#16262d" />
+        <path id="eduardo-belt" d="M181 304Q216 311 251 302L251 311Q216 320 181 313Z" fill="#0a1416" />
+
+        <!-- CAMISA: tronco, barra por dentro da calça com leve sobra sobre o cinto -->
+        <path id="eduardo-shirt" d="M188 168Q176 172 170 180Q166 188 166 196L169 214Q172 238 178 262Q181 280 182 296L182 305Q198 309 214 307Q230 309 251 303Q252 300 251 296Q254 270 260 246Q266 222 265 202Q263 190 256 182Q246 172 234 166Q210 176 188 168Z" fill="#737d7c" />
+        <path id="eduardo-shirt-back-shade" d="M170 182Q166 188 166 196L169 214Q172 238 178 262Q181 280 182 296L182 305Q189 307 196 306Q192 276 190 246Q188 214 194 192Q184 184 170 182Z" fill="#687372" />
+        <path id="eduardo-shirt-yoke" d="M190 188Q214 196 240 186" fill="none" stroke="#66716f" stroke-width="1.5" />
+        <!-- dobras de tensão: do sovaco para as costas (braço caído à frente) e franzido por dentro da calça -->
+        <path id="eduardo-shirt-folds" d="M238 212Q228 234 216 250M242 232Q234 252 224 266M200 230Q204 252 200 274" fill="none" stroke="#66716f" stroke-width="1.5" />
+        <path id="eduardo-shirt-tuck" d="M200 300Q205 304 211 301M228 301Q233 304 239 300" fill="none" stroke="#5f6a69" stroke-width="1.5" />
+        <!-- luz da cidade no flanco e no topo do ombro -->
+        <path id="eduardo-shirt-flank-light" d="M265 202Q266 222 260 246Q254 270 251 296L247 296Q251 268 256 244Q261 222 260 204Z" fill="#9aa39c" opacity=".7" />
+        <path id="eduardo-shoulder-light-near" d="M234 167Q248 170 258 178Q250 177 242 174Q237 171 234 167Z" fill="#9aa39c" opacity=".8" />
+        <path id="eduardo-shoulder-light-far" d="M188 169Q176 172 172 179Q180 175 190 173Z" fill="#87918f" opacity=".5" />
+        <!-- sombra do braço próximo sobre o tronco: separa braço e costas -->
+        <path id="eduardo-near-arm-cast" d="M256 206L257 244Q257 254 254 262L251 282L244 284Q247 264 249 246L250 214Z" fill="#5f6a69" opacity=".85" />
+
+        <!-- BRAÇO DIREITO (próximo): cai com leve curva; manga dobrada até o meio do antebraço -->
+        <path id="eduardo-near-forearm" d="M250 283Q261 281 271 282Q269 292 266 300L265 306L252 304Q250 294 250 283Z" fill="#66563e" />
+        <path id="eduardo-near-forearm-light" d="M268 284Q266 294 264 302L262 305Q264 294 265 284Z" fill="#725f4a" />
+        <path id="eduardo-near-forearm-shade" d="M250 284L255 284Q254 296 255 304L252 304Q250 294 250 284Z" fill="#574936" />
+        <path id="eduardo-near-sleeve" d="M236 166Q252 168 262 176Q270 184 271 198L274 236C275 248 275 255 273 260L252 264Q256 254 257 244L256 214Q255 198 250 190Q244 185 238 184Z" fill="#7a8483" />
+        <path id="eduardo-near-sleeve-light" d="M252 170Q262 175 266 182Q270 190 271 200L274 240Q275 252 274 260Q271 250 270 240L267 200Q265 186 252 170Z" fill="#a1a89f" />
+        <path id="eduardo-near-sleeve-inner" d="M256 214L257 244Q256 254 252 264L257 263Q260 254 261 242L260 214Z" fill="#6c7776" opacity=".8" />
+        <path id="eduardo-near-elbow-fold" d="M261 238Q266 242 271 241M260 248Q265 251 270 250" fill="none" stroke="#66716f" stroke-width="1.5" />
+        <!-- manga dobrada: volume enrolado, dobra intermediária, borda clara e franzido acima -->
+        <path id="eduardo-near-sleeve-bunch" d="M256 255Q262 259 269 254" fill="none" stroke="#66716f" stroke-width="1.5" />
+        <path id="eduardo-near-sleeve-roll" d="M252 262Q262 258 273 259Q275 270 271 283Q260 286 249 284Q249 273 252 262Z" fill="#8f9896" />
+        <path id="eduardo-near-sleeve-roll-top" d="M252 262Q262 258 273 259" fill="none" stroke="#5f6a69" stroke-width="1.5" />
+        <path id="eduardo-near-sleeve-roll-fold" d="M251 272Q261 270 273 271" fill="none" stroke="#737d7c" stroke-width="1.5" />
+        <path id="eduardo-near-sleeve-roll-light" d="M270 261Q274 270 271 282L268 282Q271 271 268 261Z" fill="#b5b9ab" opacity=".8" />
+        <!-- mão no bolso da frente (abaixo do cinto, lado da janela): só o dorso aparece acima da boca inclinada do bolso -->
+        <path id="eduardo-near-hand" d="M251 303L266 306Q267 311 264 316L254 316Q250 310 251 303Z" fill="#5f5043" />
+        <path id="eduardo-near-hand-light" d="M254 305L265 307Q265 309 264 311L255 309Z" fill="#69584b" />
+        <path id="eduardo-near-knuckles" d="M254 312L264 314" fill="none" stroke="#4e4132" stroke-width="1" />
+        <path id="eduardo-trouser-pocket" d="M248 309L263 321Q264 330 261 340L248 340Z" fill="#0d1a20" />
+        <path id="eduardo-pocket-lip" d="M249 309L263 320" fill="none" stroke="#1d3038" stroke-width="1.5" />
       </g>
-      <!-- tronco contínuo: ombros largos, queda natural e cintura definida -->
-      <path
-         d="m 170,232 q 13,-16 34,-24 l 31,-9 q 8,-2 16,1 l 21,8 q 22,5 35,20 l -8,31 -5,64 q -3,13 -17,18 -19,5 -38,5 -20,0 -38,-4 -13,-3 -18,-13 l -5,-67 z"
-         fill="#15313b"
-         id="path68" />
-      <path
-         d="m 170.36198,228.38016 c 8.66667,-10.66666 18.91405,-10.70302 32.91405,-16.03636 L 220,258 l -1,62 c -3.33333,8.66667 -9,15 -17,19 -7.33333,-1.33333 -13.66667,-4.66667 -19,-10 l -5,-67 z"
-         fill="#173b4a"
-         id="path69"
-         sodipodi:nodetypes="cccccccc" />
-      <path
-         d="m 272,208 c 14.66667,3.33333 24.52342,5.6562 33.19008,15.6562 L 299,259 l -5,64 c -2.66667,8 -8.33333,14 -17,18 -7.33333,-2.66667 -13.33333,-7.66667 -18,-15 l -1,-66 z"
-         fill="#10242e"
-         id="path70"
-         sodipodi:nodetypes="cccccccc" />
-      <path
-         d="m 183,329 q 21,12 56,17 l -1,46 h -60 z"
-         fill="#102631"
-         id="path71" />
-      <path
-         d="m 239,346 q 35,-4 55,-23 l 6,69 h -62 z"
-         fill="#0d1d25"
-         id="path72" />
-      <path
-         d="m 239,346 -1,46"
-         fill="none"
-         stroke="#173b4a"
-         stroke-width="1.5"
-         opacity="0.42"
-         id="path73" />
-      <!-- camisa, gola, gravata e lapelas em planos separados -->
-      <polygon
-         points="239,270 222,248 216,205 239,218 261,206 255,248 "
-         fill="#73736a"
-         id="polygon73" />
-      <polygon
-         points="228,242 208,216 216,205 239,218 "
-         fill="#c2c4b4"
-         id="polygon74" />
-      <polygon
-         points="250,241 269,216 261,206 239,218 "
-         fill="#858e89"
-         id="polygon75" />
-      <polygon
-         points="239,286 195,266 184,210 208,207 228,242 "
-         fill="#102f3b"
-         id="polygon76"
-         transform="matrix(0.76306528,0,0,1.6139975,56.627396,-123.47764)" />
-      <polygon
-         points="239,286 250,241 269,210 293,215 279,265 "
-         fill="#08161c"
-         id="polygon77"
-         transform="matrix(0.9128558,0,0,1.5620271,19.379529,-118.38768)" />
-      <polygon
-         points="239,270 232,251 236,219 243,219 247,251 "
-         fill="#a88a55"
-         opacity="0.82"
-         id="polygon78"
-         transform="matrix(1,0,0,2.1498302,0,-251.81282)" />
-      <path
-         d="m 208,216 20,26 m 41,-26 -19,25"
-         stroke="#a1c8d2"
-         stroke-width="1.5"
-         opacity="0.38"
-         id="path79" />
-      <!-- cabeça em 3/4 de costas: rosto oculto e cabelo legível -->
-      <path
-         id="polygon79"
-         transform="matrix(0.9095041,0,0,1.0603306,18.461163,-6.3950433)"
-         style="fill:#69584b"
-         d="m 254,106 23.194,27.1933 -2.36801,31.97584 -3.45797,9.93062 -13.84598,18.85192 L 218,185 l -14,-27 4,-31 17,-19 z"
-         sodipodi:nodetypes="cccccccccc" />
-      <path
-         id="polygon80"
-         transform="matrix(0.917731,0,0,1.0415391,16.124723,-3.8631363)"
-         style="fill:#071419;stroke-width:3.36786;stroke-dasharray:none"
-         d="m 240,114 -20,9 -10.02783,18.56717 L 202,154 199.90469,130.35677 203.67344,121.6614 210,106 l 25,-13 25.8167,3.219626 16.02783,17.567174 1.23897,21.04264 -6.87237,-8.39019 L 263,118 Z"
-         sodipodi:nodetypes="cccccccccccccc" />
-      <polygon
-         points="238,141 235,160 243,177 232,190 218,185 204,159 204,145 216,124 231,118 "
-         fill="#0b2631"
-         opacity="0.82"
-         id="polygon81"
-         transform="matrix(1.0371265,0,0,1.0050275,-7.5738104,-0.59325088)" />
-      <polygon
-         points="239,218 216,206 217,184 242,196 262,184 259,207 "
-         fill="#66563e"
-         id="polygon82" />
-      <path
-         id="polygon83"
-         transform="translate(-3.9818195,6.153721)"
-         style="opacity:0.52;fill:#a88a55"
-         d="m 262,145 4.93223,3.72397 -0.10413,12.08595 L 261,158 Z"
-         sodipodi:nodetypes="ccccc" />
-      <!-- pose sentada: braços mais estreitos, cotovelos baixos e antebraços apoiados -->
-      <path
-         d="m 170.46423,218.71387 c -14.47646,97.94446 4.93055,33.4679 -9.17499,37.4913 0.64849,8.30469 -1.44038,21.34276 -4.14617,32.00943 L 157,307 c -2.12764,13.61984 -4.87866,21.1146 13,29 6,2.66667 11.33333,1 16,-5 l -8,-29 c -1.33333,-10 -0.66667,-21.33333 2,-34 l 5,-19 z"
-         fill="#173744"
-         id="path83"
-         sodipodi:nodetypes="cccccccccc" />
-      <path
-         d="m 306,228 c 8.66667,3.33333 7.73168,11.41928 12.39834,22.08595 1.10414,10.0573 2.8281,14.98953 3.72397,25.29421 L 323,309 c 0.26614,10.19457 -6,19.33333 -12,28 -6,2 -7.68485,-4.70579 -13.01818,-10.70579 L 302,301 c 1.33333,-10 0.66667,-21.33333 -2,-34 l -4,-20 z"
-         fill="#102631"
-         id="path84"
-         sodipodi:nodetypes="cccscccccc" />
-      <!-- antebraços mais longos e espessos: cotovelo, volume e punho contínuos até a mesa -->
-      <path
-         d="m 156.74215,327.08595 c 10,-3.33333 22.59118,-1.75262 31.25785,6.91405 8.66667,11.33333 16.33333,23 23,35 l 7,19 c 0,6 -3.33333,11 -10,15 l -11,-5 c -4.66667,-8.66667 -9,-16.66667 -13,-24 l -18,-17 c -6,-6 -6.01818,-17.37245 -8.01818,-24.70579 z"
-         fill="#173744"
-         id="path85"
-         sodipodi:nodetypes="cccccccccc" />
-      <path
-         d="m 318,327 c -9.33333,-3.33333 -20.14325,1.53389 -13.24462,-9.65124 -8,10.66667 -15,21.66667 -21,33 L 264,386 c 0.66667,6.66667 4.33333,11.66667 11,15 l 12,-6 c 3.33333,-8.66667 6.66667,-16.66667 10,-24 l 17,-17 c 0.20826,-0.20826 2.42699,-11.63802 3.76033,-17.63802 z"
-         fill="#102631"
-         id="path86"
-         sodipodi:nodetypes="cccccccccc" />
-      <path
-         d="m 157,322 q 12,3 22,-4 m 143,4 q -12,3 -22,-4"
-         fill="none"
-         stroke="#416f87"
-         stroke-width="2.2"
-         opacity="0.58"
-         id="path87" />
-      <path
-         d="m 160,336 q 12,-1 22,8 l 16,20 m 120,-27 q -12,-2 -22,7 l -15,19"
-         fill="none"
-         stroke="#416f87"
-         stroke-width="1.8"
-         opacity="0.42"
-         id="path88" />
-      <path
-         d="m 171,354 q 12,9 19,22 m 117,-23 q -11,9 -17,22"
-         fill="none"
-         stroke="#0b2029"
-         stroke-width="2"
-         opacity="0.55"
-         id="path89" />
-      <!-- rim light da janela -->
-      <path
-         d="m 204.57785,118.119 2.65762,-10.07845 9.34837,-7.29858 11.46535,-7.211731"
-         fill="none"
-         stroke="#d3b66f"
-         stroke-width="2.64946"
-         id="path90"
-         sodipodi:nodetypes="cccc"
-         style="opacity:0.81;stroke-width:1.43049;stroke-miterlimit:3.7;stroke-dasharray:34.3317, 1.43049;stroke-dashoffset:0" />
-      <path
-         d="m 202,154 3.44794,11.24462 3.90154,8.99086 8.65052,9.97278"
-         fill="none"
-         stroke="#ffcf66"
-         stroke-width="2"
-         opacity="0.55"
-         id="path91"
-         sodipodi:nodetypes="cccc" />
-      <path
-         d="m 157.48308,287.58419 c 2.12798,-12.9837 6.87409,-62.64592 15.54076,-65.31258 7.33333,-10 24.5157,-7.06625 38.5157,-12.39958"
-         fill="none"
-         stroke="#d3b66f"
-         stroke-width="3"
-         opacity="0.72"
-         id="path92"
-         sodipodi:nodetypes="ccc" />
-      <path
-         d="m 267.6562,209.80992 c 12.21922,2.71212 26.15268,1.18863 32.43478,8.19412 1.85682,2.07063 6.05972,4.44998 6.27101,6.51072 4.68485,5.50523 16.91614,61.71368 18.32495,71.2944"
-         fill="none"
-         stroke="#79afc3"
-         stroke-width="3"
-         opacity="0.72"
-         id="path93"
-         sodipodi:nodetypes="cscc" />
-      <path
-         d="m 157,307 c -1.98182,11.08595 0.10413,17.41929 0.10413,20.08595 L 188,334 m 135,-25 c -2,10 -3.66667,16 -5,18 l -21.57025,4.8281"
-         fill="none"
-         stroke="#416f87"
-         stroke-width="2"
-         opacity="0.46"
-         id="path94"
-         sodipodi:nodetypes="cccccc" />
+      <!-- pescoço mais grosso, assentado nos ombros rebaixados -->
+      <g id="eduardo-neck-collars" transform="translate(212 22) scale(1.12 1) translate(-212 0)">
+      <!-- trapézio: o paletó sobe do ombro até a gola, fechando o vão junto ao pescoço -->
+      <path id="eduardo-collar-fill" d="M228 157Q238 162 248 168L230 171Z" fill="#737d7c" />
+      <!-- PESCOÇO E GOLAS -->
+      <path id="eduardo-neck" d="M196 138Q208 146 226 146L230 164Q214 170 198 166Z" fill="#66563e" />
+      <path id="eduardo-neck-shade" d="M196 138Q201 141 206 143L205 168Q201 167 198 166Z" fill="#574936" />
+      <path id="eduardo-shirt-collar" d="M192 158Q210 165 232 158L234 166Q212 174 190 166Z" fill="#b5b9ab" />
+      <path id="eduardo-shirt-collar-shade" d="M192 158Q199 161 206 162L205 170Q197 169 190 166Z" fill="#8f9896" />
+      <path id="eduardo-collar-point" d="M232 158L241 166L235 168Z" fill="#9aa39c" />
+      <path id="eduardo-jacket-collar" d="M190 166Q212 174 234 166L236 170Q212 178 189 170Z" fill="#5f6a69" />
+
+      </g>
+      <!-- CABEÇA: alinhada ao corpo, perfil perdido para a direita -->
+      <g id="eduardo-head" transform="translate(0 26) rotate(-4 212 145)">
+        <path id="eduardo-face" d="M216 112Q226 104 233 106Q236 110 236 116L238 121Q240 125 238 127L236 129Q237 133 235 137Q232 144 226 147Q219 149 213 145L216 134Z" fill="#69584b" />
+        <path id="eduardo-face-light" d="M233 107Q236 111 236 116L238 121Q240 125 238 127L236 129Q237 133 235 137Q233 132 233 126Q232 116 233 107Z" fill="#7d6850" />
+        <path id="eduardo-jaw-shade" d="M214 141Q222 146 231 142Q228 147 222 148Q216 147 214 141Z" fill="#5b4c39" />
+        <path id="eduardo-brow" d="M233 115H236" stroke="#3a2f26" stroke-width="1" />
+        <path id="eduardo-hair" d="M235 106C234 94 222 86 207 87C192 88 182 98 182 112C182 124 186 134 194 141C200 145 208 145 213 142L216 132L213 118Q222 112 230 111Q235 110 237 112Z" fill="#071419" />
+        <path id="eduardo-hair-top" d="M190 100Q198 91 210 91Q222 92 229 99Q218 96 208 96Q198 97 190 104Z" fill="#0c2028" opacity=".8" />
+        <path id="eduardo-ear" d="M214 117Q209 118 209 125Q209 132 214 134Q218 133 219 127L218 119Z" fill="#66563e" />
+        <path id="eduardo-ear-inner" d="M213 121Q211 125 213 130L215 128L215 123Z" fill="#574936" />
+      </g>
     </g>
   </g>
   <!-- INTERIOR EM PRIMEIRO PLANO / MESA E DOCUMENTO -->
@@ -864,45 +735,6 @@
        stroke-width="1.5"
        opacity=".42"
        id="path95" />
-    <!-- punhos e mãos acima do tampo: deixam inequívoco que Eduardo se apoia na mesa -->
-    <g
-       id="eduardo-hands-on-desk"
-       transform="translate(-49.533582,-0.83955223)">
-      <path
-         d="m 191,350 h 16 l 7,7 -5,8 -12,-1 -8,-7 z"
-         fill="#858e89"
-         id="path96" />
-      <path
-         d="m 288.83823,353.07779 16,-1 7,7 -5,8 -12,-1 -8,-7 z"
-         fill="#73736a"
-         id="path97" />
-      <path
-         d="m 204,354 q 7,-2 13,1 l 9,4 q 5,3 2,8 l -7,4 -16,-2 q -7,-1 -9,-6 1,-5 8,-9 z"
-         fill="#69584b"
-         id="path98" />
-      <path
-         d="m 205,355 q 7,-2 12,1 l 7,3 q -8,4 -23,2 l -3,-2 z"
-         fill="#76644e"
-         opacity="0.62"
-         id="path99" />
-      <path
-         d="m 280.46671,360.23336 q 7,-2 13,0 l 9,4 q 5,3 2,8 l -7,4 -16,-1 q -7,-1 -9,-6 1,-5 8,-9 z"
-         fill="#66563e"
-         id="path100" />
-      <path
-         d="m 285.32546,357.96827 q 6,-2 12,0 l 7,3 q -8,4 -23,3 l -3,-2 z"
-         fill="#725f4a"
-         opacity="0.55"
-         id="path101" />
-      <path
-         d="m 203,363 c 7.33333,-2 15,-1.66667 23,1 m 51.98258,-0.70317 c 4.20622,-1.05155 6.63147,-0.36292 10.83769,-0.3087 3.79378,0.0489 0.16691,1.14121 3.96069,2.08966"
-         fill="none"
-         stroke="#a88a55"
-         stroke-width="1.1"
-         opacity="0.4"
-         id="path102"
-         sodipodi:nodetypes="cccsc" />
-    </g>
     <polygon
        points="0,389 800,365 800,450 0,450"
        fill="#071419"
@@ -971,29 +803,35 @@
          letter-spacing="1"
          id="text108">09:00</text>
     </g>
-    <!-- copo e reflexo dourado -->
-    <g
-       id="executive-glass"
-       transform="translate(-693.98045,-35.025532)">
-      <polygon
-         points="772,386 767,433 742,434 738,387 "
-         fill="#08161c"
-         stroke="#416f87"
-         stroke-width="2"
-         id="polygon108" />
-      <polygon
-         points="768,414 766,430 744,431 743,415 "
-         fill="#a88a55"
-         opacity="0.48"
-         id="polygon109" />
-      <rect
-         x="741"
-         y="385"
-         width="33"
-         height="3"
-         fill="#a1c8d2"
-         opacity="0.45"
-         id="rect109" />
+    <!-- xícara de porcelana com pires (substitui o copo); luz da cidade pela direita -->
+    <g id="executive-cup">
+      <ellipse id="cup-shadow" cx="64" cy="396" rx="26" ry="5" fill="#020405" opacity=".55" />
+      <!-- pires -->
+      <ellipse id="saucer-under" cx="62" cy="393" rx="23" ry="5.5" fill="#3f4d4d" />
+      <ellipse id="saucer-top" cx="62" cy="391" rx="23" ry="5" fill="#7d8785" />
+      <path id="saucer-rim-light" d="M70 386.4Q82 387.4 84.6 390.4" fill="none" stroke="#b5b9ab" stroke-width="1.5" />
+      <ellipse id="saucer-well" cx="62" cy="391" rx="12" ry="2.6" fill="#616d6c" />
+      <!-- xícara -->
+      <path id="cup-body" d="M48 372Q48 386 54 390Q62 393 70 390Q76 386 76 372Z" fill="#8f9896" />
+      <path id="cup-body-shade" d="M48 372Q48 386 54 390Q58 391.5 62 392Q55 384 55 372Z" fill="#6c7776" />
+      <path id="cup-body-light" d="M71 373Q72 383 69 389Q74 386 75.5 373Z" fill="#b5b9ab" />
+      <!-- alça -->
+      <path id="cup-handle" d="M75.5 376Q84 375 83 381Q82 386 74 386" fill="none" stroke="#8f9896" stroke-width="3" />
+      <path id="cup-handle-light" d="M77 377Q82 377 81.5 381" fill="none" stroke="#b5b9ab" stroke-width="1" />
+      <!-- borda, filete dourado e café -->
+      <ellipse id="cup-rim" cx="62" cy="372" rx="14" ry="3.4" fill="#a1a89f" />
+      <ellipse id="cup-coffee" cx="62" cy="372.4" rx="12" ry="2.5" fill="#2e211a" />
+      <path id="cup-crema" d="M53 373Q62 375.6 71 373" fill="none" stroke="#6b4c37" stroke-width="1" />
+      <path id="cup-gold-band" d="M48.4 376Q62 379.4 75.6 376" fill="none" stroke="#a88a55" stroke-width="1" opacity=".85" />
+      <!-- vapor discreto -->
+      <rect x="58" y="356" width="2" height="10" fill="#a1a89f" opacity="0">
+        <animate attributeName="y" values="364;350;364" dur="5.2s" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="0;.18;0" dur="5.2s" repeatCount="indefinite" />
+      </rect>
+      <rect x="65" y="354" width="2" height="12" fill="#a1a89f" opacity="0">
+        <animate attributeName="y" values="362;346;362" dur="6s" begin="-2.4s" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="0;.14;0" dur="6s" begin="-2.4s" repeatCount="indefinite" />
+      </rect>
     </g>
   </g>
   <!-- PONTOS DE VIDA DA CIDADE -->

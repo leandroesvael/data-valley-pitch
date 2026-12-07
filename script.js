@@ -119,280 +119,110 @@ let typingTimer = null;
 let isTyping = false;
 let currentFullText = "";
 
-const alexDialogue = [
-  {
-    sender: "LIDERANÇA // CHAT INTERNO",
-    text: "Alex, preciso do relatório de margem de cartões fechado até as 08h. O Eduardo vai apresentar na reunião das 09h.",
-    type: "message"
-  },
-  {
-    sender: "SISTEMA // ALERTA",
-    text: "Os números não contam a mesma história. O relatório que será apresentado amanhã contém informações divergentes.",
-    type: "system"
-  },
-  {
-    sender: "ALEX // PONDERAÇÃO",
-    text: "Posso corrigir os números e entregar o relatório a tempo. Mas, se eu não entender a causa do problema, alguém pode tomar uma decisão errada amanhã.",
-    type: "thought"
+// ---------------------------------------------------------------
+// CONTEÚDO EM DADOS
+// Textos, escolhas, menu, hierarquia e tempos da abertura ficam em ./data.
+// As estruturas abaixo mantêm os nomes antigos para o restante do código
+// continuar igual; loadContent() as preenche antes do primeiro render().
+// ---------------------------------------------------------------
+let alexDialogue = [];
+let eduardoDialogue = [];
+let incidentScenes = {};
+let choicesByCharacter = {};
+let consequencesByCharacter = {};
+let labels = [];
+let menuItems = [];
+let hierarchyLevels = [];
+let openingIds = [];
+let openingTimeline = {};
+
+async function loadJson(path) {
+  const response = await fetch(path, { cache: "no-cache" });
+
+  if (!response.ok) {
+    throw new Error(`${path}: HTTP ${response.status}`);
   }
-];
 
-const eduardoDialogue = [
-  {
-    sender: "CONSELHO // MENSAGEM DIRETA",
-    text: "Eduardo, a reunião com os acionistas começa em 30 minutos. Precisamos do seu parecer sobre a queda da margem de cartões.",
-    type: "message"
-  },
-  {
-    sender: "SISTEMA EXECUTIVO // ALERTA",
-    text: "O relatório que sustentará a reunião de hoje ainda não foi liberado.",
-    type: "system"
-  },
-  {
-    sender: "EDUARDO // PONDERAÇÃO",
-    text: "Preciso de respostas antes da reunião. Mas, se os números estiverem errados, o problema não termina hoje. Ele apenas fica escondido.",
-    type: "thought"
+  return response.json();
+}
+
+// Percorre a cena a partir de "inicio", seguindo "proximo" de fala em fala.
+// Um "proximo" que comece com "@" (ex.: "@escolha") encerra a cena.
+function sceneToDialogue(scene) {
+  const byId = new Map(scene.falas.map(fala => [fala.id, fala]));
+  const sequence = [];
+  const visited = new Set();
+  let id = scene.inicio;
+
+  while (id && byId.has(id) && !visited.has(id)) {
+    visited.add(id);
+
+    const fala = byId.get(id);
+
+    sequence.push({
+      id: fala.id,
+      sender: fala.quem,
+      text: fala.texto,
+      type: fala.tipo,
+      camera: fala.camera || "fullscreen"
+    });
+
+    id = fala.proximo;
   }
-];
 
-const choicesByCharacter = {
-  ALEX: [
-    {
-      key: "A",
-      title: "Corrigir e entregar",
-      detail: "Altera os valores diretamente para cumprir o prazo de amanhã."
-    },
-    {
-      key: "B",
-      title: "Investigar a origem",
-      detail: "Busca a causa raiz do erro, mesmo com alto risco de atrasar a entrega."
-    },
-    {
-      key: "C",
-      title: "Pedir apoio",
-      detail: "Avisa a liderança e compartilha a responsabilidade antes de mexer nos dados."
-    }
-  ],
+  return sequence;
+}
 
-  EDUARDO: [
-    {
-      key: "A",
-      title: "Pressionar a entrega",
-      detail: "Exige os números prontos para a reunião das 09h sem aceitar desculpas."
-    },
-    {
-      key: "B",
-      title: "Solicitar auditoria",
-      detail: "Manda congelar o relatório e manda a engenharia auditando a origem."
-    },
-    {
-      key: "C",
-      title: "Adiar a decisão",
-      detail: "Ganha tempo com o conselho para entender a inconsistência com calma."
-    }
-  ]
-};
+async function loadContent() {
+  const [comum, abertura, escolhas, cenaAlex, cenaEduardo] =
+    await Promise.all([
+      loadJson("./data/comum.json"),
+      loadJson("./data/abertura.json"),
+      loadJson("./data/escolhas.json"),
+      loadJson("./data/cenas/incidente-alex.json"),
+      loadJson("./data/cenas/incidente-eduardo.json")
+    ]);
 
-const consequencesByCharacter = {
-  ALEX: {
-    A: {
-      headline: "O prazo foi cumprido.",
-      base: "Alex corrige os totais diretamente e entrega o relatório a tempo.",
-      top: "Eduardo entra na reunião com números aparentemente coerentes.",
-      impacts: [
-        ["Prazo", "↑"],
-        ["Governança", "↓"],
-        ["Confiança", "↓"],
-        ["Risco Futuro", "↑"]
-      ]
-    },
+  labels = comum.rotulos;
+  menuItems = comum.menu;
+  hierarchyLevels = comum.hierarquia;
 
-    B: {
-      headline: "A entrega atrasou.",
-      base: "A origem do problema foi encontrada e evitou um reprocessamento crítico.",
-      top: "Eduardo entra na reunião sem o número fechado, mas descobre uma brecha operacional.",
-      impacts: [
-        ["Prazo", "↓"],
-        ["Governança", "↑"],
-        ["Conhecimento", "↑"],
-        ["Pressão", "↑"]
-      ]
-    },
+  openingIds = abertura.camadas;
+  openingTimeline = abertura.tempos;
 
-    C: {
-      headline: "A responsabilidade foi compartilhada.",
-      base: "Alex aciona a liderança e recusa-se a alterar a base sem autorização.",
-      top: "A decisão subiu na hierarquia e mobilizou a gestão para explicar os dados.",
-      impacts: [
-        ["Colaboração", "↑"],
-        ["Transparência", "↑"],
-        ["Autonomia", "↓"],
-        ["Prazo", "↓"]
-      ]
-    }
-  },
+  incidentScenes = {
+    ALEX: cenaAlex,
+    EDUARDO: cenaEduardo
+  };
 
-  EDUARDO: {
-    A: {
-      headline: "O relatório chegou no prazo.",
-      base: "Na ponta, a operação é obrigada a maquiar divergências para cumprir ordens do topo.",
-      top: "Eduardo apresenta o resultado aos investidores, ignorando o risco técnico embutido.",
-      impacts: [
-        ["Prazo", "↑"],
-        ["Governança", "↓"],
-        ["Confiança", "↓"],
-        ["Risco Futuro", "↑"]
-      ]
-    },
+  alexDialogue = sceneToDialogue(cenaAlex);
+  eduardoDialogue = sceneToDialogue(cenaEduardo);
 
-    B: {
-      headline: "A reunião foi remarcada.",
-      base: "A engenharia recebe ordem direta para auditar cada camada até achar a falha original.",
-      top: "Eduardo assume o desgaste com os acionistas, mas garante total governança nos dados.",
-      impacts: [
-        ["Prazo", "↓"],
-        ["Governança", "↑"],
-        ["Conhecimento", "↑"],
-        ["Pressão", "↑"]
-      ]
-    },
+  choicesByCharacter = {};
+  consequencesByCharacter = {};
 
-    C: {
-      headline: "O tempo foi comprado.",
-      base: "A equipe ganha margem para revisar os scripts sem o peso imediato da reunião.",
-      top: "Eduardo adia a definição estratégica, transmitindo cautela (ou hesitação) ao conselho.",
-      impacts: [
-        ["Colaboração", "↑"],
-        ["Transparência", "↑"],
-        ["Autonomia", "↓"],
-        ["Prazo", "↓"]
-      ]
-    }
+  for (const character of ["ALEX", "EDUARDO"]) {
+    const options = escolhas[character] || [];
+
+    choicesByCharacter[character] = options.map(option => ({
+      key: option.chave,
+      title: option.titulo,
+      detail: option.detalhe
+    }));
+
+    consequencesByCharacter[character] = Object.fromEntries(
+      options.map(option => [
+        option.chave,
+        {
+          headline: option.consequencia.manchete,
+          base: option.consequencia.base,
+          top: option.consequencia.topo,
+          impacts: option.consequencia.impactos
+        }
+      ])
+    );
   }
-};
-
-const labels = [
-  "Ativação",
-  "Abertura",
-  "Menu",
-  "A história",
-  "Ponto de vista",
-  "O mundo",
-  "Uma pergunta no topo",
-  "O incidente",
-  "A escolha",
-  "Consequência",
-  "Como funciona",
-  "Sobre o autor",
-  "Encerramento"
-];
-
-const menuItems = [
-  {
-    label: "A HISTÓRIA",
-    detail: "Dois extremos. Uma história em comum.",
-    target: 3
-  },
-  {
-    label: "PONTO DE VISTA",
-    detail: "Escolha qual perspectiva acompanhar.",
-    target: 4
-  },
-  {
-    label: "O MUNDO",
-    detail: "Uma organização em transformação.",
-    target: 5
-  },
-  {
-    label: "UMA PERGUNTA NO TOPO",
-    detail: "O início da cadeia de decisões.",
-    target: 6
-  },
-  {
-    label: "O INCIDENTE",
-    detail: "Quando o problema exige uma resposta.",
-    target: 7
-  },
-  {
-    label: "SOBRE O CRIADOR",
-    detail: "Arquivo do criador.",
-    target: 11
-  }
-];
-
-// Posições narrativas alinhadas aos andares reais da torre NovaBank.
-const hierarchyLevels = [
-  {
-    step: "01",
-    floor: "24",
-    position: "6%",
-    text: "EDUARDO // PRESIDÊNCIA"
-  },
-  {
-    step: "02",
-    floor: "18",
-    position: "29%",
-    text: "DIRETORIA"
-  },
-  {
-    step: "03",
-    floor: "12",
-    position: "52%",
-    text: "GERÊNCIA"
-  },
-  {
-    step: "04",
-    floor: "06",
-    position: "75%",
-    text: "LIDERANÇA TÉCNICA"
-  },
-  {
-    step: "05",
-    floor: "01",
-    position: "94%",
-    text: "ALEX // ENGENHARIA DE DADOS"
-  }
-];
-
-const openingIds = [
-  "car-pass",
-  "secondary-car-pass",
-  "opening-zoom-translate",
-  "opening-zoom-in",
-  "camera-rise",
-  "wide-person-left-near",
-  "wide-person-left-far",
-  "wide-person-right-far",
-  "wide-person-right-near",
-  "novabank-name-flicker-target",
-  "novabank-sign-light",
-  "novabank-sign-crack",
-  "sky-evening-transition",
-  "sky-night-overlay",
-  "building-dark-overlay",
-  "windows-middle-lit",
-  "windows-lit",
-  "window-sequence-01",
-  "window-sequence-02",
-  "window-sequence-03",
-  "window-sequence-final",
-  "window-final-glow"
-];
-
-const openingTimeline = {
-  traffic: 0,
-  people: 80,
-  streetLead: 80,
-  zoom:1250,
-  sign: 3600,
-  rise: 4100,
-  light01: 13650,
-  light02: 15150,
-  light03: 16650,
-  finalLight: 19300,
-  title: 22050,
-  complete: 22350
-};
+}
 
 let screen = 0;
 let menuSelected = 0;
@@ -409,10 +239,20 @@ const eye = text => `<p class="eye">${text}</p>`;
 
 const templates = {
   start: () => `
-    <button class="start-screen" aria-label="Iniciar Data Valley">
+    <button
+      class="start-screen"
+      aria-label="Iniciar Data Valley"
+      data-ready="${preload.ready}"
+    >
       <span>DATA VALLEY // SISTEMA EM ESPERA</span>
-      <strong>PRESSIONE ENTER</strong>
-      <small>PRESS ANY KEY · PRESS START</small>
+
+      <div class="preload" aria-live="polite">
+        <div class="preload-bar"><i id="preload-fill" style="width:${preload.percent}%"></i></div>
+        <small id="preload-label">${preloadLabel()}</small>
+      </div>
+
+      <strong>PRESSIONE QUALQUER TECLA</strong>
+      <small class="start-sub">PRESS ANY KEY</small>
     </button>
   `,
 
@@ -566,9 +406,15 @@ const templates = {
         </button>
       </div>
 
-      <p class="select-hint">
-        ↑ ↓ SELECIONAR · ENTER CONFIRMAR PROTAGONISTA
-      </p>
+      <div class="confirm-row">
+        <button class="confirm-btn" data-next>
+          ACOMPANHAR ${protagonist === "ALEX" ? "ALEX" : "EDUARDO"} →
+        </button>
+
+        <p class="select-hint">
+          CLIQUE PARA SELECIONAR · CLIQUE DE NOVO OU ENTER PARA CONFIRMAR
+        </p>
+      </div>
     </div>
   `,
 
@@ -648,39 +494,21 @@ const templates = {
     const current = activeDialogue[dialogueStep];
     const isLastStep = dialogueStep === activeDialogue.length - 1;
 
-    let viewStateAttr = "";
-
-    if (isAlex) {
-      viewStateAttr = dialogueStep === 0
-        ? 'data-alex-view="closed"'
-        : 'data-alex-view="fullscreen"';
-    } else {
-      viewStateAttr = dialogueStep === 0
-        ? 'data-eduardo-view="closed"'
-        : 'data-eduardo-view="fullscreen"';
-    }
-
     return `
-      <div class="vn-scene" ${viewStateAttr}>
+      <div class="vn-scene" data-scene="${incidentScenes[protagonist]?.id || ""}">
         <div class="vn-environment">
           <div id="vn-svg-container" class="vn-art-container"></div>
         </div>
 
-        <div class="vn-dialogue-box ${current.type}">
-          <div class="vn-sender">${current.sender}</div>
+        <div class="vn-dialogue-box ${current.type}" id="vn-dialogue-box">
+          <div class="vn-sender" id="vn-sender">${current.sender}</div>
 
           <p class="vn-text" id="vn-dialogue-text"></p>
 
           <div class="vn-controls">
-            <small>
-              PASSO ${dialogueStep + 1} DE ${activeDialogue.length}
-            </small>
+            <small id="vn-step">${stepLabel()}</small>
 
-            <button data-vn-next class="vn-btn">
-              ${isLastStep
-                ? "IR PARA A ESCOLHA →"
-                : "AVANÇAR [ESPAÇO] →"}
-            </button>
+            <button data-vn-next class="vn-btn">${buttonLabel()}</button>
           </div>
         </div>
       </div>
@@ -727,7 +555,11 @@ const templates = {
             </button>
           `).join("")}
 
-          <p>↑ ↓ NAVEGAR · ENTER CONFIRMAR</p>
+          <button class="confirm-btn" data-next>
+            CONFIRMAR ${currentChoices[selected]?.key || ""} →
+          </button>
+
+          <p>CLIQUE PARA SELECIONAR · CLIQUE DE NOVO OU ENTER PARA CONFIRMAR</p>
         </div>
       </div>
     `;
@@ -969,7 +801,7 @@ function stopTypewriter() {
   isTyping = false;
 }
 
-function startTypewriter() {
+function startTypewriter(textOverride) {
   stopTypewriter();
 
   const textEl = document.getElementById("vn-dialogue-text");
@@ -981,7 +813,7 @@ function startTypewriter() {
 
   const current = activeDialogue[dialogueStep];
 
-  currentFullText = current.text;
+  currentFullText = textOverride ?? current.text;
   textEl.textContent = "";
   isTyping = true;
 
@@ -1012,8 +844,25 @@ function advanceDialogue() {
       : eduardoDialogue;
 
     document.getElementById("vn-dialogue-text").textContent =
-      activeDialogue[dialogueStep].text;
+      currentFullText || activeDialogue[dialogueStep].text;
 
+    return;
+  }
+
+  // Saindo de uma inspeção (ou de um aviso): volta à fala atual.
+  if (inspecting) {
+    inspecting = null;
+    showSceneStep({ typed: false });
+    return;
+  }
+
+  // Última fala: só segue para a escolha com as pistas exigidas.
+  if (
+    dialogueStep === currentSequence().length - 1 &&
+    missingClues().length
+  ) {
+    showNotice(currentScene()?.para_decidir?.aviso ||
+      "Examine a cena antes de decidir.");
     return;
   }
 
@@ -1023,11 +872,417 @@ function advanceDialogue() {
 
   if (dialogueStep < activeDialogue.length - 1) {
     dialogueStep++;
-    render();
+    showSceneStep();
   } else {
     dialogueStep = 0;
     next();
   }
+}
+
+
+// ---------------------------------------------------------------
+// PRÉ-CARREGAMENTO DA INTRO
+// Na tela inicial: baixa e pré-renderiza a fachada (SVG da abertura) e
+// carrega os áudios da intro. A mensagem para começar só aparece quando
+// tudo está pronto, para a abertura não travar na primeira vez.
+// As demais cenas continuam carregando sob demanda.
+// ---------------------------------------------------------------
+const preload = {
+  ready: false,
+  percent: 0,
+  step: "PREPARANDO",
+  svgText: null,
+  svgNode: null,
+  started: false
+};
+
+const PRELOAD_WEIGHTS = { svg: 50, warm: 20, audio: 30 };
+
+function preloadLabel() {
+  return preload.ready
+    ? "INTRO CARREGADA · 100%"
+    : `CARREGANDO ${preload.step} · ${Math.round(preload.percent)}%`;
+}
+
+function updatePreloadUi() {
+  const fill = document.getElementById("preload-fill");
+  const label = document.getElementById("preload-label");
+  const button = viewport.querySelector(".start-screen");
+
+  if (fill) fill.style.width = `${preload.percent}%`;
+  if (label) label.textContent = preloadLabel();
+  if (button) button.dataset.ready = String(preload.ready);
+}
+
+async function fetchTextWithProgress(url, onProgress) {
+  const response = await fetch(url, { cache: "no-cache" });
+
+  if (!response.ok) {
+    throw new Error(`${url}: HTTP ${response.status}`);
+  }
+
+  const total = Number(response.headers.get("content-length")) || 0;
+
+  if (!response.body || !total) {
+    const text = await response.text();
+    onProgress(1);
+    return text;
+  }
+
+  const reader = response.body.getReader();
+  const chunks = [];
+  let received = 0;
+
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    received += value.length;
+    onProgress(Math.min(1, received / total));
+  }
+
+  const bytes = new Uint8Array(received);
+  let offset = 0;
+
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.length;
+  }
+
+  return new TextDecoder("utf-8").decode(bytes);
+}
+
+function parseOpeningSvg(source) {
+  const parsed = new DOMParser().parseFromString(source, "image/svg+xml");
+
+  if (
+    parsed.querySelector("parsererror") ||
+    parsed.documentElement.localName !== "svg"
+  ) {
+    throw new Error("SVG inválido");
+  }
+
+  const svg = document.importNode(parsed.documentElement, true);
+
+  svg.removeAttribute("width");
+  svg.removeAttribute("height");
+  svg.classList.add("opening-art-svg");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("focusable", "false");
+
+  return svg;
+}
+
+const nextFrame = () => new Promise(resolve => requestAnimationFrame(() => resolve()));
+
+function waitForAudio(audio, timeout = 8000) {
+  return new Promise(resolve => {
+    if (audio.readyState >= 4) {
+      resolve();
+      return;
+    }
+
+    let timer = null;
+
+    const finish = () => {
+      clearTimeout(timer);
+      audio.removeEventListener("canplaythrough", finish);
+      audio.removeEventListener("error", finish);
+      resolve();
+    };
+
+    audio.addEventListener("canplaythrough", finish);
+    audio.addEventListener("error", finish);
+    timer = setTimeout(finish, timeout);
+    audio.load();
+  });
+}
+
+async function startPreload() {
+  if (preload.started) return;
+  preload.started = true;
+
+  const done = { svg: 0, warm: 0, audio: 0 };
+
+  const refresh = (step) => {
+    if (step) preload.step = step;
+
+    preload.percent = Object.keys(PRELOAD_WEIGHTS)
+      .reduce((sum, key) => sum + PRELOAD_WEIGHTS[key] * done[key], 0);
+
+    updatePreloadUi();
+  };
+
+  const introAudios = [somRua, somRachadura, somRising, somTitle];
+  let audioReady = 0;
+
+  // Áudios em paralelo com a fachada.
+  const audioTask = Promise.all(
+    introAudios.map(audio =>
+      waitForAudio(audio).then(() => {
+        audioReady += 1;
+        done.audio = audioReady / introAudios.length;
+        refresh();
+      })
+    )
+  );
+
+  try {
+    refresh("FACHADA");
+
+    preload.svgText = await fetchTextWithProgress(
+      "./novabank-opening.svg",
+      ratio => {
+        done.svg = ratio;
+        refresh();
+      }
+    );
+
+    done.svg = 1;
+    refresh("CENA");
+
+    // Pré-renderiza a fachada uma vez, escondida atrás da tela inicial:
+    // o navegador interpreta, calcula estilos e pinta antes da abertura.
+    const warm = document.getElementById("preload-warm");
+    const svg = parseOpeningSvg(preload.svgText);
+
+    warm?.replaceChildren(svg);
+    await nextFrame();
+    await nextFrame();
+
+    preload.svgNode = svg;
+    done.warm = 1;
+    refresh("ÁUDIO");
+  } catch (error) {
+    console.warn("Data Valley: pré-carregamento da fachada falhou", error);
+    done.svg = 1;
+    done.warm = 1;
+  }
+
+  await audioTask;
+
+  preload.ready = true;
+  preload.percent = 100;
+  updatePreloadUi();
+}
+
+// ---------------------------------------------------------------
+// MOTOR DE CENA
+// A arte da cena fica na tela entre as falas; cada fala só troca a caixa
+// de diálogo e a câmera. As câmeras têm nome e vêm do arquivo da cena
+// ("cameras": { "monitor": { "escala": 1.9, "origem": "31% 42%" } }).
+// ---------------------------------------------------------------
+function currentScene() {
+  return incidentScenes[protagonist] || null;
+}
+
+function currentSequence() {
+  return protagonist === "ALEX" ? alexDialogue : eduardoDialogue;
+}
+
+function applyCamera(name, { instant = false } = {}) {
+  const scene = currentScene();
+  const svg = document.querySelector("#vn-svg-container > svg");
+
+  if (!scene || !svg) return;
+
+  const camera = scene.cameras?.[name] || { escala: 1, origem: "50% 50%" };
+
+  if (instant) {
+    svg.style.transition = "none";
+  }
+
+  svg.style.transformOrigin = camera.origem;
+  svg.style.transform = `scale(${camera.escala})`;
+
+  if (instant) {
+    svg.getBoundingClientRect();
+    svg.style.transition = "";
+  }
+
+  document
+    .querySelector(".vn-scene")
+    ?.setAttribute("data-camera", name);
+}
+
+function showSceneStep({ typed = true } = {}) {
+  const sequence = currentSequence();
+  const current = sequence[dialogueStep];
+
+  if (!current) return;
+
+  const box = document.getElementById("vn-dialogue-box");
+  const sender = document.getElementById("vn-sender");
+  const step = document.getElementById("vn-step");
+  const button = viewport.querySelector("[data-vn-next]");
+
+  if (box) box.className = `vn-dialogue-box ${current.type}`;
+  if (sender) sender.textContent = current.sender;
+  if (step) step.textContent = stepLabel();
+  if (button) button.textContent = buttonLabel();
+
+  applyCamera(current.camera);
+
+  if (typed) {
+    startTypewriter();
+  } else {
+    stopTypewriter();
+    currentFullText = current.text;
+
+    const textEl = document.getElementById("vn-dialogue-text");
+    if (textEl) textEl.textContent = current.text;
+  }
+}
+
+// ---------------------------------------------------------------
+// PONTOS CLICÁVEIS
+// Definidos em "pontos" no arquivo da cena. Cada ponto destaca um grupo do
+// SVG, abre uma fala de inspeção e pode registrar uma pista. "para_decidir"
+// diz quais pistas liberam a escolha.
+// ---------------------------------------------------------------
+let inspecting = null;
+const cluesFound = { ALEX: new Set(), EDUARDO: new Set() };
+
+function sceneClues() {
+  return (currentScene()?.pontos || []).filter(ponto => ponto.pista);
+}
+
+function missingClues() {
+  const found = cluesFound[protagonist];
+  return (currentScene()?.para_decidir?.requer || [])
+    .filter(clue => !found.has(clue));
+}
+
+function stepLabel() {
+  const total = currentSequence().length;
+  const clues = sceneClues();
+  const found = clues.filter(ponto => cluesFound[protagonist].has(ponto.pista)).length;
+  const base = `PASSO ${dialogueStep + 1} DE ${total}`;
+
+  return clues.length ? `${base} · PISTAS ${found}/${clues.length}` : base;
+}
+
+function buttonLabel() {
+  if (inspecting) return "VOLTAR À CENA →";
+
+  const isLast = dialogueStep === currentSequence().length - 1;
+
+  if (!isLast) return "AVANÇAR [ESPAÇO] →";
+
+  return missingClues().length
+    ? "EXAMINE A CENA ◇"
+    : "IR PARA A ESCOLHA →";
+}
+
+function showInspection({ quem, tipo, texto, camera }) {
+  const box = document.getElementById("vn-dialogue-box");
+  const sender = document.getElementById("vn-sender");
+  const step = document.getElementById("vn-step");
+  const button = viewport.querySelector("[data-vn-next]");
+
+  if (box) box.className = `vn-dialogue-box ${tipo || "inspect"}`;
+  if (sender) sender.textContent = quem || "";
+  if (step) step.textContent = stepLabel();
+  if (button) button.textContent = buttonLabel();
+  if (camera) applyCamera(camera);
+
+  startTypewriter(texto);
+}
+
+function showNotice(texto) {
+  sounds.alert();
+  inspecting = { aviso: true };
+  showInspection({ quem: "SISTEMA // AVISO", tipo: "system", texto });
+}
+
+function inspectHotspot(ponto, element) {
+  if (screen !== 7) return;
+
+  sounds.click();
+  stopTypewriter();
+  inspecting = ponto;
+
+  if (ponto.pista) {
+    cluesFound[protagonist].add(ponto.pista);
+  }
+
+  element?.classList.add("examined");
+
+  showInspection({
+    quem: ponto.fala?.quem,
+    tipo: ponto.fala?.tipo || "inspect",
+    texto: ponto.fala?.texto || "",
+    camera: ponto.camera
+  });
+}
+
+function setupHotspots(svg) {
+  const pontos = currentScene()?.pontos || [];
+  const ns = "http://www.w3.org/2000/svg";
+
+  pontos.forEach(ponto => {
+    const target = svg.querySelector(ponto.alvo);
+
+    if (!target) {
+      console.warn("Ponto clicável sem alvo no SVG:", ponto.alvo);
+      return;
+    }
+
+    const host = ponto.marcador === "pai" && target.parentNode
+      ? target.parentNode
+      : target;
+
+    let box;
+
+    try {
+      box = target.getBBox();
+    } catch {
+      return;
+    }
+
+    const pad = ponto.margem ?? 4;
+    const mark = document.createElementNS(ns, "rect");
+
+    mark.setAttribute("class", "hotspot-mark");
+    mark.setAttribute("x", box.x - pad);
+    mark.setAttribute("y", box.y - pad);
+    mark.setAttribute("width", box.width + pad * 2);
+    mark.setAttribute("height", box.height + pad * 2);
+    mark.setAttribute("vector-effect", "non-scaling-stroke");
+    host.appendChild(mark);
+
+    const trigger = host;
+
+    trigger.classList.add("hotspot");
+    trigger.setAttribute("tabindex", "0");
+    trigger.setAttribute("role", "button");
+    trigger.setAttribute("aria-label", ponto.rotulo || ponto.id);
+    trigger.dataset.hotspot = ponto.id;
+
+    if (ponto.pista && cluesFound[protagonist].has(ponto.pista)) {
+      trigger.classList.add("examined");
+    }
+
+    trigger.addEventListener("click", event => {
+      event.stopPropagation();
+
+      // Clique de mouse: devolve o foco para Enter/Espaço avançarem a cena.
+      if (event.detail > 0) trigger.blur();
+
+      inspectHotspot(ponto, trigger);
+    });
+
+    trigger.addEventListener("keydown", event => {
+      // Com este ponto já aberto, Enter/Espaço voltam à cena (tratados globalmente).
+      if (inspecting === ponto) return;
+
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        event.stopPropagation();
+        inspectHotspot(ponto, trigger);
+      }
+    });
+  });
 }
 
 async function loadIncidentSvg() {
@@ -1036,9 +1291,10 @@ async function loadIncidentSvg() {
   const container = document.getElementById("vn-svg-container");
   if (!container) return;
 
-  const svgFile = protagonist === "ALEX"
-    ? "alex-pondering.svg"
-    : "eduardo-pondering.svg";
+  const svgFile = incidentScenes[protagonist]?.arte ||
+    (protagonist === "ALEX"
+      ? "alex-pondering.svg"
+      : "eduardo-pondering.svg");
 
   try {
     const response = await fetch(`./${svgFile}`, {
@@ -1076,7 +1332,22 @@ async function loadIncidentSvg() {
       `vn-art-${protagonist.toLowerCase()}`
     );
 
+    // Recorte opcional da arte para a cena ("recorte": "x y largura altura").
+    const recorte = currentScene()?.recorte;
+
+    if (recorte) {
+      svg.setAttribute("viewBox", recorte);
+    }
+
     container.replaceChildren(svg);
+
+    applyCamera(
+      currentSequence()[dialogueStep]?.camera ||
+        currentScene()?.camera_inicial,
+      { instant: true }
+    );
+
+    setupHotspots(svg);
   } catch (error) {
     console.error(
       "Falha ao carregar SVG do incidente:",
@@ -1095,18 +1366,15 @@ async function loadHierarchyBuilding() {
   if (!host) return;
 
   try {
-    const response = await fetch(
-      "./novabank-opening.svg",
-      {
-        cache: "force-cache"
+    const source = preload.svgText ?? await (async () => {
+      const response = await fetch("./novabank-opening.svg", { cache: "force-cache" });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
       }
-    );
 
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
-    }
-
-    const source = await response.text();
+      return response.text();
+    })();
 
     const parsed = new DOMParser().parseFromString(
       source,
@@ -1198,6 +1466,7 @@ function render() {
 
   stage.className = `stage s${screen}`;
   viewport.innerHTML = views[screen]();
+  viewport.scrollTop = 0;
 
   renderFooter();
   bind();
@@ -1207,6 +1476,7 @@ function render() {
   }
 
   if (screen === 7) {
+    inspecting = null;
     loadIncidentSvg();
     startTypewriter();
 
@@ -1251,10 +1521,63 @@ function renderFooter() {
   `;
 }
 
+// Ligações do rodapé ficam separadas: o rodapé é redesenhado sozinho
+// (ex.: botão de som) sem religar a tela e duplicar cliques.
+function bindFooter() {
+  footer
+    .querySelectorAll("[data-menu]")
+    .forEach(button => {
+      button.addEventListener("click", () => {
+        sounds.click();
+        goMenu();
+      });
+    });
+
+  footer
+    .querySelectorAll("[data-next]")
+    .forEach(button => {
+      button.addEventListener("click", () => {
+        sounds.advance();
+        next();
+      });
+    });
+
+  footer
+    .querySelectorAll("[data-vn-footer-next]")
+    .forEach(button => {
+      button.addEventListener(
+        "click",
+        advanceDialogue
+      );
+    });
+
+  footer
+    .querySelector("[data-sound]")
+    ?.addEventListener("click", () => {
+      muted = !muted;
+
+      if (muted) {
+        pararSomRua();
+
+        somRising.pause();
+        somTitle.pause();
+        somRachadura.pause();
+      } else {
+        sounds.click();
+      }
+
+      renderFooter();
+      bindFooter();
+    });
+
+}
+
 function bind() {
   viewport
     .querySelector(".start-screen")
     ?.addEventListener("click", () => {
+      if (!preload.ready) return;
+
       sounds.advance();
       setScreen(1);
     });
@@ -1293,6 +1616,13 @@ function bind() {
     .querySelectorAll("[data-protagonist]")
     .forEach(button => {
       button.addEventListener("click", () => {
+        // Segundo clique no protagonista já selecionado confirma.
+        if (protagonist === button.dataset.protagonist) {
+          sounds.advance();
+          next();
+          return;
+        }
+
         sounds.click();
 
         protagonist = button.dataset.protagonist;
@@ -1306,6 +1636,13 @@ function bind() {
     .querySelectorAll("[data-choice]")
     .forEach(button => {
       button.addEventListener("click", () => {
+        // Segundo clique na opção já selecionada confirma.
+        if (selected === Number(button.dataset.choice)) {
+          sounds.advance();
+          next();
+          return;
+        }
+
         sounds.click();
 
         selected = Number(button.dataset.choice);
@@ -1314,7 +1651,9 @@ function bind() {
       });
     });
 
-  document
+  bindFooter();
+
+  viewport
     .querySelectorAll("[data-menu]")
     .forEach(button => {
       button.addEventListener("click", () => {
@@ -1323,41 +1662,13 @@ function bind() {
       });
     });
 
-  document
+  viewport
     .querySelectorAll("[data-next]")
     .forEach(button => {
       button.addEventListener("click", () => {
         sounds.advance();
         next();
       });
-    });
-
-  document
-    .querySelectorAll("[data-vn-footer-next]")
-    .forEach(button => {
-      button.addEventListener(
-        "click",
-        advanceDialogue
-      );
-    });
-
-  footer
-    .querySelector("[data-sound]")
-    ?.addEventListener("click", () => {
-      muted = !muted;
-
-      if (muted) {
-        pararSomRua();
-
-        somRising.pause();
-        somTitle.pause();
-        somRachadura.pause();
-      } else {
-        sounds.click();
-      }
-
-      renderFooter();
-      bind();
     });
 
   viewport
@@ -1426,46 +1737,26 @@ function next() {
 }
 
 async function loadOpeningSvg(host) {
-  const response = await fetch(
-    "./novabank-opening.svg",
-    {
-      cache: "no-store"
+  // 1ª vez: usa a fachada já pré-renderizada na tela inicial.
+  if (preload.svgNode) {
+    const svg = preload.svgNode;
+    preload.svgNode = null;
+    host.replaceChildren(svg);
+    return svg;
+  }
+
+  // Depois: reaproveita o texto já baixado (ou baixa, se o preload falhou).
+  const source = preload.svgText ?? await (async () => {
+    const response = await fetch("./novabank-opening.svg", { cache: "no-cache" });
+
+    if (!response.ok) {
+      throw new Error(`SVG HTTP ${response.status}`);
     }
-  );
 
-  if (!response.ok) {
-    throw new Error(
-      `SVG HTTP ${response.status}`
-    );
-  }
+    return response.text();
+  })();
 
-  const source = await response.text();
-
-  const parsed = new DOMParser().parseFromString(
-    source,
-    "image/svg+xml"
-  );
-
-  if (
-    parsed.querySelector("parsererror") ||
-    parsed.documentElement.localName !== "svg"
-  ) {
-    throw new Error("SVG inválido");
-  }
-
-  const svg = document.importNode(
-    parsed.documentElement,
-    true
-  );
-
-  svg.removeAttribute("width");
-  svg.removeAttribute("height");
-
-  svg.classList.add("opening-art-svg");
-
-  svg.setAttribute("aria-hidden", "true");
-  svg.setAttribute("focusable", "false");
-
+  const svg = parseOpeningSvg(source);
   host.replaceChildren(svg);
 
   return svg;
@@ -1609,63 +1900,13 @@ async function startOpening() {
       }
     );
 
+    // Pedestres: cada pessoa tem ciclo de caminhada próprio em SMIL
+    // (quadril, joelho, ombro, cotovelo) e deslocamento casado com a passada.
+    // Eles já caminham desde que o SVG entra na página; deslizá-los por
+    // aqui faria os pés escorregarem.
     at(
       openingTimeline.people,
-      "street-motion",
-      () => {
-        [
-          // Estes 4 primeiros vão receber "10"
-          "wide-person-left-near",
-          "wide-person-left-far",
-          "approved-person-middle-right",
-          "wide-person-right-far",
-          "wide-person-right-near",
-          
-          // Estes 2 últimos vão receber "-10"
-          "natural-person-far-left",
-          "natural-person-near-left",
-          "natural-person-entrance-right"         
-          
-        ].forEach((id, index) => {
-          animate(
-            id,
-            [
-              { transform: "translateX(0)" },
-              {
-                transform: `translateX(${
-                  index < 5 ? 10 : -10
-                }px)`
-              }
-            ],
-            {
-              duration: 4300,
-              fill: "forwards",
-              easing: "ease-in-out"
-            }
-          );
-        });
-        /*
-        [
-          "approved-person-middle-left",
-          "approved-person-middle-right"
-        ].forEach((id) => {
-          animate(
-            id,
-            [
-              // Posição inicial: sem alteração
-              { transform: "translate(0px, 0px) scale(1)" }, 
-              
-              // Posição final: desce 8 pixels na tela e cresce 3% (1.03)
-              { transform: "translate(0px, 8px) scale(.9)" } 
-            ],
-            {
-              duration: 4300,
-              fill: "forwards",
-              easing: "ease-in-out"
-            }
-          );
-        });*/      
-      }
+      "street-motion"
     );
 
     at(
@@ -2017,6 +2258,8 @@ window.addEventListener("keydown", event => {
   }
 
   if (screen === 0) {
+    if (!preload.ready) return;
+
     sounds.advance();
     setScreen(1);
     return;
@@ -2186,8 +2429,25 @@ window.addEventListener("keydown", event => {
     }
 
     renderFooter();
-    bind();
+    bindFooter();
   }
 });
 
-render();
+loadContent()
+  .then(() => {
+    render();
+    startPreload();
+  })
+  .catch(error => {
+    console.error("Data Valley: falha ao carregar ./data", error);
+
+    viewport.innerHTML = `
+      <div class="center">
+        <p class="eye">FALHA AO CARREGAR CONTEÚDO</p>
+        <p class="opening">
+          Abra o projeto por um servidor local (http://),
+          não direto pelo arquivo.
+        </p>
+      </div>
+    `;
+  });

@@ -1,0 +1,85 @@
+{
+  "id": "incidente-eduardo",
+  "protagonista": "EDUARDO",
+  "arte": "eduardo-pondering.svg",
+  "recorte": "0 80 800 370",
+  "_notas_recorte": "Área da arte usada na cena (viewBox x y largura altura). Aqui corta o teto vazio para a mesa (pasta e xícara) aparecer.",
+  "_notas": "Cada fala é um nó: 'quem', 'tipo' (message, system, thought), 'texto', 'camera' (nome de uma câmera abaixo) e 'proximo' (id da próxima fala; '@escolha' leva à tela de decisão).",
+  "cameras": {
+    "eduardo": {
+      "escala": 1.65,
+      "origem": "28% 0%",
+      "nota": "Eduardo e a janela"
+    },
+    "sala": {
+      "escala": 1,
+      "origem": "50% 50%",
+      "nota": "cena inteira"
+    }
+  },
+  "camera_inicial": "eduardo",
+  "inicio": "fala-01",
+  "falas": [
+    {
+      "id": "fala-01",
+      "quem": "CONSELHO // MENSAGEM DIRETA",
+      "tipo": "message",
+      "texto": "Eduardo, a reunião com os acionistas começa em 30 minutos. Precisamos do seu parecer sobre a queda da margem de cartões.",
+      "camera": "eduardo",
+      "proximo": "fala-02"
+    },
+    {
+      "id": "fala-02",
+      "quem": "SISTEMA EXECUTIVO // ALERTA",
+      "tipo": "system",
+      "texto": "O relatório que sustentará a reunião de hoje ainda não foi liberado.",
+      "camera": "sala",
+      "proximo": "fala-03"
+    },
+    {
+      "id": "fala-03",
+      "quem": "EDUARDO // PONDERAÇÃO",
+      "tipo": "thought",
+      "texto": "Preciso de respostas antes da reunião. Mas, se os números estiverem errados, o problema não termina hoje. Ele apenas fica escondido.",
+      "camera": "sala",
+      "proximo": "@escolha"
+    }
+  ],
+  "_notas_pontos": "Pontos clicáveis: 'alvo' é o id de um grupo do SVG; 'fala' aparece ao examinar; 'pista' (opcional) é registrada; 'camera' (opcional) enquadra o ponto; 'marcador': 'pai' desenha o destaque no grupo pai (use quando o alvo pisca). TEXTOS DE INSPEÇÃO: RASCUNHO, revisar.",
+  "pontos": [
+    {
+      "id": "pasta",
+      "alvo": "#board-folder",
+      "rotulo": "Pasta da reunião",
+      "pista": "relatorio-nao-liberado",
+      "fala": {
+        "quem": "EDUARDO // EXAMINA",
+        "texto": "A pauta da reunião das 09:00. O espaço do relatório de margem de cartões continua em branco."
+      }
+    },
+    {
+      "id": "cidade",
+      "alvo": "#distant-road-traffic",
+      "rotulo": "A cidade lá embaixo",
+      "fala": {
+        "quem": "EDUARDO // EXAMINA",
+        "texto": "Lá embaixo, a cidade segue no ritmo de sempre. Daqui de cima, cada número vira uma decisão que desce por todos os andares."
+      }
+    },
+    {
+      "id": "cafe",
+      "alvo": "#executive-cup",
+      "rotulo": "Café",
+      "fala": {
+        "quem": "EDUARDO // EXAMINA",
+        "texto": "O café esfria enquanto a resposta não chega."
+      }
+    }
+  ],
+  "para_decidir": {
+    "requer": [
+      "relatorio-nao-liberado"
+    ],
+    "aviso": "Antes de definir a ordem, examine a pasta da reunião."
+  }
+}

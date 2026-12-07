@@ -1,0 +1,103 @@
+{
+  "_notas": "Opções por protagonista. 'consequencia' alimenta a tela de resultado; 'impactos' são pares [indicador, seta].",
+  "ALEX": [
+    {
+      "chave": "A",
+      "titulo": "Corrigir e entregar",
+      "detalhe": "Altera os valores diretamente para cumprir o prazo de amanhã.",
+      "consequencia": {
+        "manchete": "O prazo foi cumprido.",
+        "base": "Alex corrige os totais diretamente e entrega o relatório a tempo.",
+        "topo": "Eduardo entra na reunião com números aparentemente coerentes.",
+        "impactos": [
+          ["Prazo", "↑"],
+          ["Governança", "↓"],
+          ["Confiança", "↓"],
+          ["Risco Futuro", "↑"]
+        ]
+      }
+    },
+    {
+      "chave": "B",
+      "titulo": "Investigar a origem",
+      "detalhe": "Busca a causa raiz do erro, mesmo com alto risco de atrasar a entrega.",
+      "consequencia": {
+        "manchete": "A entrega atrasou.",
+        "base": "A origem do problema foi encontrada e evitou um reprocessamento crítico.",
+        "topo": "Eduardo entra na reunião sem o número fechado, mas descobre uma brecha operacional.",
+        "impactos": [
+          ["Prazo", "↓"],
+          ["Governança", "↑"],
+          ["Conhecimento", "↑"],
+          ["Pressão", "↑"]
+        ]
+      }
+    },
+    {
+      "chave": "C",
+      "titulo": "Pedir apoio",
+      "detalhe": "Avisa a liderança e compartilha a responsabilidade antes de mexer nos dados.",
+      "consequencia": {
+        "manchete": "A responsabilidade foi compartilhada.",
+        "base": "Alex aciona a liderança e recusa-se a alterar a base sem autorização.",
+        "topo": "A decisão subiu na hierarquia e mobilizou a gestão para explicar os dados.",
+        "impactos": [
+          ["Colaboração", "↑"],
+          ["Transparência", "↑"],
+          ["Autonomia", "↓"],
+          ["Prazo", "↓"]
+        ]
+      }
+    }
+  ],
+  "EDUARDO": [
+    {
+      "chave": "A",
+      "titulo": "Pressionar a entrega",
+      "detalhe": "Exige os números prontos para a reunião das 09h sem aceitar desculpas.",
+      "consequencia": {
+        "manchete": "O relatório chegou no prazo.",
+        "base": "Na ponta, a operação é obrigada a maquiar divergências para cumprir ordens do topo.",
+        "topo": "Eduardo apresenta o resultado aos investidores, ignorando o risco técnico embutido.",
+        "impactos": [
+          ["Prazo", "↑"],
+          ["Governança", "↓"],
+          ["Confiança", "↓"],
+          ["Risco Futuro", "↑"]
+        ]
+      }
+    },
+    {
+      "chave": "B",
+      "titulo": "Solicitar auditoria",
+      "detalhe": "Manda congelar o relatório e manda a engenharia auditando a origem.",
+      "consequencia": {
+        "manchete": "A reunião foi remarcada.",
+        "base": "A engenharia recebe ordem direta para auditar cada camada até achar a falha original.",
+        "topo": "Eduardo assume o desgaste com os acionistas, mas garante total governança nos dados.",
+        "impactos": [
+          ["Prazo", "↓"],
+          ["Governança", "↑"],
+          ["Conhecimento", "↑"],
+          ["Pressão", "↑"]
+        ]
+      }
+    },
+    {
+      "chave": "C",
+      "titulo": "Adiar a decisão",
+      "detalhe": "Ganha tempo com o conselho para entender a inconsistência com calma.",
+      "consequencia": {
+        "manchete": "O tempo foi comprado.",
+        "base": "A equipe ganha margem para revisar os scripts sem o peso imediato da reunião.",
+        "topo": "Eduardo adia a definição estratégica, transmitindo cautela (ou hesitação) ao conselho.",
+        "impactos": [
+          ["Colaboração", "↑"],
+          ["Transparência", "↑"],
+          ["Autonomia", "↓"],
+          ["Prazo", "↓"]
+        ]
+      }
+    }
+  ]
+}

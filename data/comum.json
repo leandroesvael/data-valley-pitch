@@ -1,0 +1,81 @@
+{
+  "rotulos": [
+    "Ativação",
+    "Abertura",
+    "Menu",
+    "A história",
+    "Ponto de vista",
+    "O mundo",
+    "Uma pergunta no topo",
+    "O incidente",
+    "A escolha",
+    "Consequência",
+    "Como funciona",
+    "Sobre o autor",
+    "Encerramento"
+  ],
+  "menu": [
+    {
+      "label": "A HISTÓRIA",
+      "detail": "Dois extremos. Uma história em comum.",
+      "target": 3
+    },
+    {
+      "label": "PONTO DE VISTA",
+      "detail": "Escolha qual perspectiva acompanhar.",
+      "target": 4
+    },
+    {
+      "label": "O MUNDO",
+      "detail": "Uma organização em transformação.",
+      "target": 5
+    },
+    {
+      "label": "UMA PERGUNTA NO TOPO",
+      "detail": "O início da cadeia de decisões.",
+      "target": 6
+    },
+    {
+      "label": "O INCIDENTE",
+      "detail": "Quando o problema exige uma resposta.",
+      "target": 7
+    },
+    {
+      "label": "SOBRE O CRIADOR",
+      "detail": "Arquivo do criador.",
+      "target": 11
+    }
+  ],
+  "hierarquia": [
+    {
+      "step": "01",
+      "floor": "24",
+      "position": "6%",
+      "text": "EDUARDO // PRESIDÊNCIA"
+    },
+    {
+      "step": "02",
+      "floor": "18",
+      "position": "29%",
+      "text": "DIRETORIA"
+    },
+    {
+      "step": "03",
+      "floor": "12",
+      "position": "52%",
+      "text": "GERÊNCIA"
+    },
+    {
+      "step": "04",
+      "floor": "06",
+      "position": "75%",
+      "text": "LIDERANÇA TÉCNICA"
+    },
+    {
+      "step": "05",
+      "floor": "01",
+      "position": "94%",
+      "text": "ALEX // ENGENHARIA DE DADOS"
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "id": "incidente-alex",
+  "protagonista": "ALEX",
+  "arte": "alex-pondering.svg",
+  "_notas": "Cada fala é um nó: 'quem', 'tipo' (message, system, thought), 'texto', 'camera' (nome de uma câmera abaixo) e 'proximo' (id da próxima fala; '@escolha' leva à tela de decisão).",
+  "cameras": {
+    "monitor": {
+      "escala": 1.9,
+      "origem": "31% 42%",
+      "nota": "fechada no monitor com a queda da margem"
+    },
+    "sala": {
+      "escala": 1,
+      "origem": "50% 50%",
+      "nota": "cena inteira"
+    }
+  },
+  "camera_inicial": "monitor",
+  "inicio": "fala-01",
+  "falas": [
+    {
+      "id": "fala-01",
+      "quem": "LIDERANÇA // CHAT INTERNO",
+      "tipo": "message",
+      "texto": "Alex, preciso do relatório de margem de cartões fechado até as 08h. O Eduardo vai apresentar na reunião das 09h.",
+      "camera": "monitor",
+      "proximo": "fala-02"
+    },
+    {
+      "id": "fala-02",
+      "quem": "SISTEMA // ALERTA",
+      "tipo": "system",
+      "texto": "Os números não contam a mesma história. O relatório que será apresentado amanhã contém informações divergentes.",
+      "camera": "sala",
+      "proximo": "fala-03"
+    },
+    {
+      "id": "fala-03",
+      "quem": "ALEX // PONDERAÇÃO",
+      "tipo": "thought",
+      "texto": "Posso corrigir os números e entregar o relatório a tempo. Mas, se eu não entender a causa do problema, alguém pode tomar uma decisão errada amanhã.",
+      "camera": "sala",
+      "proximo": "@escolha"
+    }
+  ],
+  "_notas_pontos": "Pontos clicáveis: 'alvo' é o id de um grupo do SVG; 'fala' aparece ao examinar; 'pista' (opcional) é registrada; 'camera' (opcional) enquadra o ponto; 'marcador': 'pai' desenha o destaque no grupo pai (use quando o alvo pisca). TEXTOS DE INSPEÇÃO: RASCUNHO, revisar.",
+  "pontos": [
+    {
+      "id": "alerta",
+      "alvo": "#screen-alert",
+      "marcador": "pai",
+      "rotulo": "Alerta no monitor",
+      "camera": "monitor",
+      "pista": "fonte-nao-validada",
+      "fala": {
+        "quem": "ALEX // EXAMINA",
+        "texto": "DIVERGÊNCIA DE ORIGEM. A fonte dos dados de cartões não foi validada desde as 08:12. A queda de 18,4% pode não ser real."
+      }
+    },
+    {
+      "id": "caderno",
+      "alvo": "#desk-notebook",
+      "rotulo": "Caderno",
+      "pista": "pendencia-anotada",
+      "fala": {
+        "quem": "ALEX // EXAMINA",
+        "texto": "Uma anotação antiga: \"conferir a origem da base de cartões\". A tarefa nunca foi marcada como feita."
+      }
+    },
+    {
+      "id": "cafe",
+      "alvo": "#coffee-cup",
+      "rotulo": "Café",
+      "fala": {
+        "quem": "ALEX // EXAMINA",
+        "texto": "O café ainda está quente. O dia mal começou e o prazo já aperta."
+      }
+    }
+  ],
+  "para_decidir": {
+    "requer": [
+      "fonte-nao-validada"
+    ],
+    "aviso": "Antes de decidir, examine o alerta no monitor."
+  }
+}

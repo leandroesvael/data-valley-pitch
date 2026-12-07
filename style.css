@@ -91,27 +91,8 @@
   transition: transform 1.45s cubic-bezier(0.25, 1, 0.5, 1);
 }
 
-/* --- ESTADOS DE ZOOM CINEMATOGRÁFICO AJUSTADOS PARA PREENCHER 100% --- */
-
-/* Eduardo: Fechado na janela (zoom in) / Zoom Out para Tela Cheia */
-.vn-scene[data-eduardo-view="closed"] .vn-art-container > svg {
-  transform: scale(1.75);
-  transform-origin: 63% 67%;
-}
-.vn-scene[data-eduardo-view="fullscreen"] .vn-art-container > svg {
-  transform: scale(1);
-  transform-origin: center center;
-}
-
-/* Alex: Fechado no Monitor (zoom in) / Zoom Out para Tela Cheia */
-.vn-scene[data-alex-view="closed"] .vn-art-container > svg {
-  transform: scale(1.9);
-  transform-origin: 31% 42%;
-}
-.vn-scene[data-alex-view="fullscreen"] .vn-art-container > svg {
-  transform: scale(1);
-  transform-origin: center center;
-}
+/* Câmeras: escala e origem vêm do arquivo de cada cena (data/cenas/*.json)
+   e são aplicadas pelo motor de cena (applyCamera em script.js). */
 
 /* Caixa de Diálogo */
 .vn-dialogue-box {
@@ -310,3 +291,122 @@
     display: none;
   }
 }
+
+/* Pontos clicáveis das cenas (motor de cena) */
+.vn-art-container .hotspot { cursor: pointer; outline: none; }
+.vn-art-container .hotspot-mark {
+  fill: rgba(101, 213, 207, .07);
+  stroke: #65d5cf;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+  opacity: 0;
+  pointer-events: all;
+  transition: opacity .2s ease;
+  animation: hotspotHint 3.6s ease-in-out infinite;
+}
+.vn-art-container .hotspot:hover .hotspot-mark,
+.vn-art-container .hotspot:focus-visible .hotspot-mark { opacity: 1; animation: none; }
+.vn-art-container .hotspot.examined .hotspot-mark { stroke: #d0a85d; fill: rgba(208, 168, 93, .06); animation: none; }
+@keyframes hotspotHint { 0%, 68%, 100% { opacity: 0; } 82% { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .vn-art-container .hotspot-mark { animation: none; } }
+.vn-dialogue-box.inspect { border-left: 4px solid #8fc2f2; }
+.vn-dialogue-box.inspect .vn-sender { color: #8fc2f2; }
+
+
+/* ---------------------------------------------------------------
+   AJUSTE À JANELA (qualquer tamanho, não só tela cheia)
+   - a área de conteúdo fica entre cabeçalho e rodapé e rola quando
+     o conteúdo não cabe (antes ficava cortado, sem rolagem);
+   - em janelas baixas, títulos e espaçamentos seguem a altura.
+   --------------------------------------------------------------- */
+.viewport {
+  top: max(8vh, 58px);
+  bottom: max(8vh, 74px);
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #2b4244 transparent;
+}
+.viewport > * { margin-block: auto; flex-shrink: 0; align-self: stretch; }
+.s0 .viewport, .s1 .viewport { inset: 0; overflow: hidden; }
+.s2 .viewport { top: max(8vh, 40px); bottom: max(6vh, 24px); }
+.viewport::-webkit-scrollbar { width: 6px; }
+.viewport::-webkit-scrollbar-thumb { background: #2b4244; }
+
+/* Cena jogável ocupa a área disponível: arte flexível, diálogo sempre visível */
+.vn-scene {
+  height: 100%;
+  max-height: 900px;
+  min-height: 360px;
+  flex: 1 1 auto;
+}
+.vn-scene .vn-environment { min-height: 160px; }
+
+/* Botões de confirmação para mouse */
+.confirm-row { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; margin-top: 3vh; }
+.confirm-row .select-hint { margin: 0; }
+.confirm-btn {
+  border: 1px solid var(--cyan);
+  background: rgba(101, 213, 207, .08);
+  color: var(--cyan);
+  padding: 12px 20px;
+  font: 700 11px ui-monospace, monospace;
+  letter-spacing: .12em;
+  cursor: pointer;
+  transition: .2s ease;
+}
+.confirm-btn:hover { background: var(--cyan); color: #000; }
+.choice .confirm-btn { width: 100%; margin-top: 14px; justify-content: center; text-align: center; display: block; }
+.character-select button, .choice button[data-choice], .menu nav button { cursor: pointer; }
+
+@media (max-height: 800px) {
+  .story h2 { font-size: clamp(34px, min(6.7vw, 10vh), 104px); }
+  .editorial h2, .how h2 { font-size: clamp(30px, min(5.5vw, 8.5vh), 86px); }
+  .perspective-screen h2 { font-size: clamp(34px, min(6vw, 9.5vh), 96px); margin-bottom: 3vh; }
+  .incident-screen h2, .creator h2, .ending h2 { font-size: clamp(40px, min(8vw, 12vh), 124px); }
+  .result-title h2, .incident h2 { font-size: clamp(30px, min(5vw, 8vh), 74px); }
+  .brand h1 { font-size: clamp(56px, min(10vw, 15vh), 160px); margin: 3vh 0; }
+  .character-grid article { min-height: 0; }
+  .character-grid h2 { font-size: clamp(34px, min(6vw, 9vh), 92px); }
+  .premise { margin-top: 3.5vh; padding-top: 2.5vh; }
+  .logline { margin: 2.2vh 0; }
+  .story blockquote { margin-top: 2.2vh; }
+  .menu { min-height: 0; }
+  .result-title { margin-bottom: 3vh; }
+  .consequence-path article { min-height: 0; padding: 20px; }
+  .consequence-path p { margin-top: 14px; }
+  .loop, .human-loop { margin: 3.5vh 0 2.5vh; }
+  .incident-screen aside { min-height: 0; }
+  .vn-dialogue-box { padding: 16px 20px; gap: 8px; }
+  .vn-controls { margin-top: 4px; padding-top: 8px; }
+}
+@media (max-height: 620px) {
+  .vn-text { font-size: clamp(14px, 1.2vw, 18px); min-height: 0; }
+  .choice button { padding: 10px 12px; margin: 6px 0; }
+  .level { padding: 9px 12px; }
+}
+@media (max-width: 850px) {
+  .viewport { left: 5vw; right: 5vw; }
+  .vn-scene { min-height: 420px; }
+}
+@media (max-width: 520px) {
+  .viewport h2 { overflow-wrap: anywhere; }
+  .editorial h2, .how h2 { font-size: clamp(28px, 9vw, 40px); }
+}
+
+
+/* Tela inicial: carregamento da intro */
+.preload-warm { position: absolute; inset: 0; opacity: .01; pointer-events: none; z-index: 0; overflow: hidden; }
+.preload-warm > svg { width: 100%; height: 100%; display: block; }
+.start-screen { z-index: 1; }
+.start-screen .preload { display: flex; flex-direction: column; align-items: center; gap: 10px; transition: opacity .4s ease; }
+.start-screen .preload-bar { width: min(320px, 60vw); height: 2px; background: #1b2a2c; overflow: hidden; }
+.start-screen .preload-bar i { display: block; height: 100%; width: 0; background: var(--cyan); box-shadow: 0 0 10px var(--cyan); transition: width .25s ease; }
+.start-screen .preload small { color: #536466; font-size: 10px; letter-spacing: .18em; animation: none; }
+.start-screen[data-ready="false"] { cursor: progress; }
+.start-screen[data-ready="false"] strong,
+.start-screen[data-ready="false"] .start-sub { visibility: hidden; }
+.start-screen[data-ready="true"] .preload { opacity: .45; }

@@ -945,177 +945,107 @@
       </rect>
     </g>
   </g>
-  <!-- CADEIRA DE ALEX -->
-  <g
-     id="alex-chair">
-    <!-- armação posterior; o painel frontal aparece entre o torso e o braço -->
-    <path
-       d="M566 307Q570 267 602 246Q640 226 680 244Q706 260 713 299L724 427H544L548 323Q553 313 566 307Z"
-       fill="#08151b"
-       stroke="#3d555d"
-       stroke-width="4"
-       id="path83" />
-    <path
-       d="M579 296Q588 261 617 249Q650 238 680 257Q699 271 702 304L712 414H558L561 318Q566 304 579 296Z"
-       fill="#0b2028"
-       id="path84" />
-    <path
-       d="M581 285Q596 252 630 247Q666 243 691 268"
-       fill="none"
-       stroke="#52636a"
-       stroke-width="3"
-       opacity=".46"
-       id="path85" />
-  </g>
+  <!-- CADEIRA DE ALEX: só o painel frontal (alex-chair-front) é desenhado; a armação traseira foi removida -->
   <!-- ALEX SENTADO, EM 3/4 DE COSTAS, SEM RETRATO FACIAL -->
+  <!-- ordem: costas (respiram) > encosto (estático) > braço e cabeça (respiram, sincronizados) -->
   <g
      id="alex-character">
-    <g
-       id="alex-breath">
-      <animateTransform
-         attributeName="transform"
-         type="translate"
-         values="0 0;0 -1;0 0"
-         dur="5.8s"
-         repeatCount="indefinite" />
+    <g id="alex-breath-back">
+      <animateTransform attributeName="transform" type="translate" values="0 0;0 -1;0 0" dur="5.8s" repeatCount="indefinite" />
       <!-- pescoço e base da cabeça, deslocados para a esquerda pelo gesto de atenção -->
       <path
-         d="m 606,200.71642 17,11 17,-4 4,24 -17,13 -23,-14 z"
+         d="M606 200.7Q614 208 623 211.7Q632 210 640 207.7Q642 219 645 232Q636 244 627 250Q613 245 602 238Q603 217 606 200.7Z"
          fill="#66563e"
          id="path86" />
       <path
-         d="m 624.3209,204.83955 14,-3 4,24 -17,13 -6,-19 z"
+         d="M624.3 204.8Q631 203 638.3 201.8Q640 213 642.3 225.8Q635 239 626 246Q622 229 619.3 219.8Q622 212 624.3 204.8Z"
          fill="#574936"
          opacity="0.62"
          id="path87" />
-      <!-- costas da jaqueta: sem abertura frontal ou braço direito aparente -->
-      <path
-         d="M547 274Q562 250 595 237L616 227L647 232Q672 238 686 258L678 325L683 397H544L546 327Z"
-         fill="#102630"
-         id="path88" />
-      <path
-         d="M547 274Q562 250 595 237L607 269L602 335Q573 347 546 327Z"
-         fill="#173b4a"
-         id="path89" />
-      <path
-         d="M649 232Q673 239 686 260L678 325Q662 337 641 333L633 270Z"
-         fill="#0d2027"
-         id="path90" />
-      <path
-         d="M594 237Q619 251 647 232L643 259Q619 274 592 257Z"
-         fill="#193943"
-         id="path91" />
-      <path
-         d="M598 245Q618 257 643 244"
-         fill="none"
-         stroke="#416f87"
-         stroke-width="3"
-         opacity=".62"
-         id="path92" />
-      <!-- painel do encosto fica diante da parte inferior das costas -->
-      <g
-         id="alex-chair-front">
-        <path
-           d="M559 318Q574 294 602 286Q640 276 674 292Q696 304 701 329L711 426H550L554 333Q555 324 559 318Z"
-           fill="#091a21"
-           stroke="#3d555d"
-           stroke-width="3"
-           id="path93" />
-        <path
-           d="M570 326Q584 304 610 299Q640 293 666 305Q684 314 688 337L696 412H565L567 340Q567 332 570 326Z"
-           fill="#0b2028"
-           id="path94" />
-        <path
-           d="M572 320Q598 292 636 297Q671 298 690 326"
-           fill="none"
-           stroke="#52636a"
-           stroke-width="3"
-           opacity=".36"
-           id="path95" />
-      </g>
-      <!-- braço esquerdo: braço superior, cotovelo, antebraço, punho e mão legíveis -->
-      <g
-         id="alex-left-arm">
-        <!-- manga única: braço superior e antebraço compartilham a mesma silhueta -->
-        <path
-           d="M560 259Q547 262 539 279L530 307Q526 320 532 329Q536 334 542 336L516 341L500 350L506 359L526 355L552 340Q557 336 550 330Q553 322 552 315L557 296L577 266Z"
-           fill="#173b4a"
-           id="path96" />
-        <!-- planos de sombra descrevem o volume sem cortar a articulação -->
-        <path
-           d="M539 279L530 307Q526 320 532 329Q536 334 542 336L550 332Q547 325 548 315L545 303L555 278Z"
-           fill="#194152"
-           opacity=".64"
-           id="path97" />
-        <path
-           d="M542 336L516 341L500 350L506 356L523 352L548 336Z"
-           fill="#194152"
-           opacity=".42"
-           id="path98" />
-        <!-- volume de ligação impede que o antebraço nasça de uma ponta -->
-        <path
-           d="M529 324Q536 330 543 332L553 336L551 343L541 346Q534 344 529 337Z"
-           fill="#173b4a"
-           id="path99" />
-        <path
-           d="M531 328Q539 334 550 337"
-           fill="none"
-           stroke="#416f87"
-           stroke-width="2"
-           opacity=".66"
-           id="path100" />
-        <path
-           d="M539 341L550 339L545 345L538 346Z"
-           fill="#102a34"
-           opacity=".68"
-           id="path101" />
-        <g
-           id="alex-keypress">
-          <animateTransform
-             attributeName="transform"
-             type="translate"
-             values="0 0;0 0;0 1;0 0;0 0;-1 1;0 0;0 0"
-             keyTimes="0;.18;.24;.31;.55;.61;.69;1"
-             dur="3.4s"
-             begin="-1.1s"
-             repeatCount="indefinite" />
-          <!-- punho estreito antes da mão -->
-          <polygon
-             points="498,348 511,346 519,352 512,360 502,360 496,353"
-             fill="#102a34"
-             id="polygon101" />
-          <path
-             d="M500 349L511 348"
-             fill="none"
-             stroke="#416f87"
-             stroke-width="2"
-             opacity=".5"
-             id="path102" />
-          <!-- mão única em perspectiva; separações dos dedos são apenas linhas -->
-          <path
-             d="M500 347L489 345L478 347Q474 349 478 352L489 353L480 354Q476 356 480 359L492 360L500 361L510 356L511 350Z"
-             fill="#69584b"
-             id="path103" />
-          <path
-             d="M492 347L501 348L508 352L503 357L494 358L488 353Z"
-             fill="#725f4a"
-             opacity=".66"
-             id="path104" />
-          <path
-             d="M480 351L492 352M481 357L493 358"
-             stroke="#a88a55"
-             stroke-width="1"
-             opacity=".44"
-             id="path105" />
+      <!-- COSTAS DA JAQUETA v3: ombro direito visível, planos de luz (esq.) e sombra (dir.) -->
+      <path id="alex-jacket-base" d="M556 262L558 258C570 255 584 247 600 236L616 229L645 228Q664 246 684 251Q699 254 703 270L701 284L696 330L690 397H544L548 330Z" fill="#12303b" />
+      <!-- braço direito: só a parte de trás do braço superior; o cotovelo some atrás do encosto -->
+      <path id="alex-right-upper-arm" d="M679 251Q684 251 684 251Q699 254 703 270Q706 280 706 292L704 326Q702 340 699 354L684 354L681 300Q677 276 679 251Z" fill="#0b222b" />
+      <!-- plano iluminado pelo monitor (lado esquerdo das costas) -->
+      <path id="alex-jacket-lit" d="M556 262L558 258C570 255 584 247 598 237L603 268L600 330Q574 337 549 324Z" fill="#1a4152" />
+      <path id="alex-shoulder-blade" d="M568 266Q584 258 598 268L597 292Q582 297 567 287Z" fill="#1f4a5b" opacity=".6" />
+      <!-- plano de sombra (lado direito) -->
+      <path id="alex-jacket-shade" d="M645 228Q664 246 682 251L686 296L681 326Q662 338 640 333L632 268Z" fill="#0f2a34" />
+      <path id="alex-right-scapula" d="M648 254Q667 249 682 260L680 290Q664 297 649 289Z" fill="#133240" opacity=".7" />
+      <!-- cava do braço direito separa manga e costas -->
+      <path id="alex-right-armhole" d="M679 252Q675 290 684 354" fill="none" stroke="#071419" stroke-width="2" opacity=".85" />
+      <!-- costura central e dobras puxadas pelo braço esquerdo esticado -->
+      <path id="alex-spine-seam" d="M612 266Q615 296 622 326" fill="none" stroke="#0b222b" stroke-width="2" opacity=".75" />
+      <path id="alex-jacket-folds" d="M556 294Q573 297 590 289M553 310Q569 314 584 308M638 306Q655 302 671 291M642 318Q656 316 668 308" fill="none" stroke="#0e2530" stroke-width="2" opacity=".7" />
+      <!-- gola -->
+      <path id="alex-collar" d="M593 239Q619 246 647 231L644 254Q619 264 591 256Z" fill="#193943" />
+      <path id="alex-collar-edge" d="M597 244Q619 250 642 237" fill="none" stroke="#416f87" stroke-width="2" opacity=".5" />
+    </g>
+    <!-- painel do encosto fica fixo: não acompanha a respiração. Rebaixado ~18px e em grafite neutro -->
+    <g id="alex-chair-front">
+      <path id="alex-chair-front-frame" d="M561 336Q576 312 604 304Q640 295 672 309Q694 320 699 345L709 426H552L556 350Q557 341 561 336Z" fill="#161c1e" stroke="#3e4748" stroke-width="3" />
+      <path id="alex-chair-front-pad" d="M572 344Q586 322 612 317Q640 312 664 322Q682 331 686 353L694 412H567L569 357Q569 349 572 344Z" fill="#1b2224" />
+      <path id="alex-chair-front-light" d="M574 338Q600 310 636 315Q669 316 688 343" fill="none" stroke="#5c6566" stroke-width="3" opacity=".4" />
+    </g>
+    <g id="alex-breath-front">
+      <animateTransform attributeName="transform" type="translate" values="0 0;0 -1;0 0" dur="5.8s" repeatCount="indefinite" />
+      <!-- BRAÇO ESQUERDO v2: hierarquia braço > antebraço (pivô cotovelo) > mão (pivô punho) > dedos (pivô nós) -->
+      <g id="alex-left-arm">
+        <!-- braço superior: ombro ~(558,260) até cotovelo ~(530,340), fora do encosto -->
+        <path id="alex-upper-arm" d="M558 258Q545 261 538 279L529 306L523 328Q521 340 528 347L540 350Q548 346 548 336L551 316L558 296L577 266Z" fill="#173b4a" />
+        <path id="alex-upper-arm-shade" d="M545 282L551 316L548 336Q548 346 540 350L533 348Q541 340 541 328L540 306Z" fill="#102a34" opacity=".7" />
+        <path id="alex-sleeve-seam" d="M558 259Q569 262 575 272" fill="none" stroke="#416f87" stroke-width="2" opacity=".5" />
+        <path id="alex-sleeve-fold" d="M531 312Q536 316 541 315M527 327Q533 331 539 330" fill="none" stroke="#0d2027" stroke-width="2" opacity=".8" />
+        <path id="alex-arm-rim" d="M558 258Q545 261 538 279L529 306L523 328" fill="none" stroke="#79afc3" stroke-width="2" opacity=".5" />
+        <g id="alex-forearm">
+          <animateTransform attributeName="transform" type="rotate" values="0 530 340;0 530 340;-0.6 530 340;-0.6 530 340;0 530 340;0 530 340" keyTimes="0;.42;.48;.62;.70;1" dur="4.2s" repeatCount="indefinite" />
+          <!-- antebraço em escorço: 22px no cotovelo, 13px no punho, subindo levemente até o teclado -->
+          <polygon id="alex-forearm-shadow" points="538,350 507,349 490,348 489,352 530,355" fill="#050f13" opacity=".35" />
+          <path id="alex-forearm-sleeve" d="M524 328L507 331L491 333L489 345L507 347L529 350Q537 348 539 342Z" fill="#173b4a" />
+          <path id="alex-forearm-shade" d="M537 341L507 341L490 340L489 345L507 347L529 350Q536 348 537 341Z" fill="#102a34" opacity=".75" />
+          <path id="alex-forearm-rim" d="M523 329L507 331L492 333" fill="none" stroke="#79afc3" stroke-width="2" opacity=".42" />
+          <path id="alex-elbow-crease" d="M524 330Q527 336 526 342" fill="none" stroke="#0d2027" stroke-width="2" opacity=".7" />
+          <!-- sombra de contato da mão sobre o teclado (não acompanha os dedos) -->
+          <polygon id="alex-hand-contact-shadow" points="484,347 461,346 450,349 462,351 480,350" fill="#050f13" opacity=".55" />
+          <g id="alex-hand">
+            <animateTransform attributeName="transform" type="rotate" values="0 487 339;0 487 339;-1.5 487 339;-1.5 487 339;0 487 339;0 487 339" keyTimes="0;.42;.48;.62;.70;1" dur="4.2s" repeatCount="indefinite" />
+            <!-- punho de pele visível entre o punho da manga e a mão -->
+            <polygon points="488,333 481,333 479,345 488,345" fill="#5b4c39" />
+            <!-- polegar: lado distante, quase escondido atrás do dorso -->
+            <polygon id="alex-thumb" points="477,332 470,328 463,328 461,330 468,332" fill="#5b4c39" />
+            <!-- dorso da mão em 3/4, visto de cima e por trás -->
+            <polygon id="alex-hand-back" points="484,333 472,330 463,331 460,336 461,343 469,346 483,345" fill="#69584b" />
+            <polygon id="alex-hand-light" points="481,333 472,331 464,332 462,336 473,336" fill="#806b52" opacity=".9" />
+            <polygon id="alex-hand-edge-shade" points="483,342 470,343 462,343 469,346 483,345" fill="#5b4c39" opacity=".85" />
+            <!-- tendões / nós sugeridos -->
+            <path d="M479 335L465 334M479 339L464 339" stroke="#a88a55" stroke-width="1" opacity=".3" />
+            <rect x="461" y="333" width="2" height="2" fill="#a88a55" opacity=".45" />
+            <rect x="460" y="338" width="2" height="2" fill="#a88a55" opacity=".35" />
+            <!-- dedos curvados sobre as teclas da direita; cada um com pivô no nó -->
+            <g id="alex-finger-index" fill="#725f4a">
+              <animateTransform attributeName="transform" type="rotate" values="0 462 333;0 462 333;-7 462 333;0 462 333;0 462 333" keyTimes="0;.08;.12;.17;1" dur="4.2s" repeatCount="indefinite" />
+              <polygon points="462,331 453,330 448,332 448,334 454,334 461,335" />
+              <rect x="448" y="333" width="3" height="1" fill="#5b4c39" />
+              <rect x="458" y="331" width="2" height="1" fill="#a88a55" opacity=".5" />
+            </g>
+            <g id="alex-finger-middle" fill="#69584b">
+              <animateTransform attributeName="transform" type="rotate" values="0 461 337;0 461 337;-7 461 337;0 461 337;0 461 337;-6 461 337;0 461 337;0 461 337" keyTimes="0;.20;.24;.29;.78;.82;.87;1" dur="4.2s" repeatCount="indefinite" />
+              <polygon points="461,335 452,335 447,337 447,339 453,339 460,339" />
+              <rect x="447" y="338" width="3" height="1" fill="#5b4c39" />
+              <rect x="457" y="335" width="2" height="1" fill="#a88a55" opacity=".4" />
+            </g>
+            <g id="alex-finger-ring" fill="#66563e">
+              <polygon points="461,339 453,340 449,342 449,344 455,343 461,343" />
+            </g>
+            <g id="alex-finger-pinky" fill="#5b4c39">
+              <polygon points="462,343 456,344 453,346 454,347 459,347 464,346" />
+            </g>
+            <path id="alex-finger-gaps" d="M461 335L452 335M461 339L453 340M462 343L455 344" stroke="#3b3128" stroke-width="1" opacity=".8" />
+          </g>
+          <!-- punho da manga por cima da base da mão -->
+          <path id="alex-cuff" d="M494 332L488 333L486 345L492 346Z" fill="#10242b" />
+          <path d="M493 332L491 346" stroke="#416f87" stroke-width="2" opacity=".55" />
         </g>
-        <!-- recorte frio somente na borda externa, nunca atravessando as costas -->
-        <path
-           d="M560 259Q547 262 539 279L530 307"
-           fill="none"
-           stroke="#79afc3"
-           stroke-width="2"
-           opacity=".46"
-           id="path106" />
       </g>
       <!-- cabeça em 3/4 posterior: cabelo curto em planos, perfil estreito e sem feições -->
       <g
@@ -1123,51 +1053,45 @@
          transform="matrix(1.06,0,0,1.06,-37.26,-3.1235821)">
         <!-- massa principal do cabelo acompanha o crânio, sem formar um capacete quadrado -->
         <path
-           d="m 584,159 5,-22 11,-16 15,-10 25,2 16,13 10,19 2,20 -7,18 -12,13 -13,8 h -16 l -15,-6 -11,-9 -9,-9 -5,-7 2,-9 z"
+           d="M584 159C586 138 600 116 622 111C645 108 664 126 668 152C670 172 660 190 642 201C628 207 610 203 596 191C588 184 580 176 582 166Z"
            fill="#111719"
            id="path107" />
         <!-- planos poligonais do cabelo -->
         <path
-           d="m 600,121 15,-10 25,2 16,13 -12,8 -22,-5 -15,7 z"
+           d="M600 121Q612 110 630 111Q648 113 656 126L644 134Q632 128 622 129Q613 130 607 136Z"
            fill="#292b29"
            id="path108" />
         <path
-           d="m 644,134 12,-8 10,19 2,20 -7,18 -12,13 -13,8 -9,-14 2,-22 z"
+           d="M644 134L656 126Q666 138 668 155Q669 175 657 190Q648 200 636 204L627 190Q630 178 629 168Z"
            fill="#14252a"
            id="path109" />
         <path
-           d="m 629,168 15,-34 15,15 2,25 -9,16 -16,10 -9,-10 z"
+           d="M629 168Q634 148 644 134Q655 140 659 151Q662 164 660 175Q656 186 647 193Q640 198 634 199Q628 195 627 190Z"
            fill="#1b3038"
            opacity="0.58"
            id="path110" />
         <path
-           d="m 589,137 11,-16 7,15 -10,8 -7,17 -6,-2 z"
+           d="M589 137Q593 127 600 121Q603 130 607 136Q600 139 597 144Q592 152 590 161L584 159Q586 147 589 137Z"
            fill="#35302a"
            opacity="0.68"
            id="path111" />
         <!-- apenas a lateral esquerda do rosto permanece visível -->
         <path
-           d="m 593,140 q 8,-6 15,-1 l 4,12 -4,11 -1,9 3,10 -6,11 -7,6 -7,-6 q -6,-5 -6,-11 l -5,-4 q -3,-4 3,-9 l 1,-9 z"
+           d="M593 140Q600 139 605 146L612 151L608 162Q606 172 610 181L616 196Q619 201 618 205Q608 206 598 203Q590 199 586 193Q583 189 583 184L580 179Q577 177 576 174Q575 171 577 169L580 164Q581 159 582 155Q584 146 593 140Z"
            fill="#725f4a"
            id="path112" />
         <path
-           d="m 603,138 5,1 4,12 -4,11 -1,9 3,10 -6,11 -7,6 -1,-19 4,-18 z"
+           d="M601 142L605 146L612 151L608 162Q606 172 610 181L616 196Q619 201 618 205Q610 205 604 204Q600 196 599 186Q598 172 599 162Q600 150 601 142Z"
            fill="#66563e"
            opacity="0.72"
            id="path113" />
-        <polygon
-           points="589,157 588,168 581,173 586,177 583,182 579,177 577,173 582,168 582,161 "
-           fill="#806b52"
+        <path d="M588 149Q584 151 582 155Q581 159 580 164L577 169Q575 171 576 174Q577 177 580 179L583 184Q583 189 586 193Q589 185 590 175Q591 164 589 156Q588 152 588 149Z"
+           fill="#7d6850"
            id="polygon113" />
-        <polygon
-           points="598,192 606,197 603,204 596,201 589,195 591,187 "
+        <path d="M586 193Q598 199 618 201L618 205Q608 206 598 203Q590 199 586 193Z"
            fill="#5b4c39"
            id="polygon114" />
-        <polygon
-           points="602,158 601,169 595,169 596,157 "
-           fill="#a88a55"
-           opacity="0.25"
-           id="polygon115" />
+        <path d="M583 161H585" stroke="#4a3c2f" stroke-width="1" id="alex-lash" />
         <!-- headphones assimétricos: concha próxima maior, concha distante estreita -->
         <path
            d="m 602,161 q -3,-35 25,-47 28,1 42,34"
@@ -1182,18 +1106,15 @@
            stroke-width="2"
            opacity="0.46"
            id="path116" />
-        <polygon
-           points="614,149 619,157 618,183 609,190 598,183 599,152 "
+        <path d="M606 149Q616 148 619 157L618 181Q616 189 609 190Q600 189 598 182L599 155Q600 150 606 149Z"
            fill="#071419"
            stroke="#52636a"
            stroke-width="2"
            id="polygon116" />
-        <polygon
-           points="613,156 615,180 608,185 603,179 604,158 "
+        <path d="M608 155Q613 155 614 160L615 178Q613 185 608 185Q603 184 603 178L604 160Q604 156 608 155Z"
            fill="#17313b"
            id="polygon117" />
-        <polygon
-           points="669,154 671,182 661,188 657,180 659,151 "
+        <path d="M663 151Q669 151 670 157L671 180Q669 187 662 188Q657 186 657 180L658 156Q659 151 663 151Z"
            fill="#071419"
            stroke="#52636a"
            stroke-width="2"
@@ -1210,14 +1131,9 @@
       <!-- luz recortada do monitor conecta rosto, mão e ombro à tela -->
       <g
          id="alex-head-rim-light"
-         transform="translate(621 164) scale(1.06) translate(-621 -164)">
-        <path
-           d="m 583.70424,159.07346 3.41977,-15.97916 7.5235,-11.6212"
-           fill="none"
-           stroke="#79afc3"
-           stroke-width="2"
-           opacity="0.82"
-           id="path118" />
+         transform="matrix(1.06,0,0,1.06,-37.26,-3.1235821)">
+        <!-- luz fria do monitor no cabelo: meia-lua de cor dentro da silhueta, sem traço -->
+        <path id="alex-hair-cool-light" d="M589 145C590 136 594 128 600 121Q598 129 595 135Q592 140 592 146Z" fill="#2c3b3f" opacity=".75" />
         <path
            d="m 644.95226,119.052 13.02853,10.56778 8.14282,15.44522"
            fill="none"
@@ -1227,18 +1143,18 @@
            id="path120" />
       </g>
       <path
-         d="m 545.81269,272.21904 q 15,-24 48,-37"
+         d="M558 258C570 255 584 247 595 241"
          fill="none"
          stroke="#79afc3"
-         stroke-width="3"
-         opacity="0.72"
+         stroke-width="2"
+         opacity="0.5"
          id="path121" />
       <path
-         d="M649 232Q673 239 686 260"
+         d="M648 231Q664 246 684 251Q698 254 703 266"
          fill="none"
          stroke="#416f87"
          stroke-width="3"
-         opacity=".58"
+         opacity=".4"
          id="path122" />
     </g>
   </g>

@@ -1,0 +1,38 @@
+{
+  "_notas": "Tempos em milissegundos a partir do início da abertura. 'camadas' são os ids que o SVG precisa ter.",
+  "camadas": [
+    "car-pass",
+    "secondary-car-pass",
+    "opening-zoom-translate",
+    "opening-zoom-in",
+    "camera-rise",
+    "layer-people",
+    "novabank-name-flicker-target",
+    "novabank-sign-light",
+    "novabank-sign-crack",
+    "sky-evening-transition",
+    "sky-night-overlay",
+    "building-dark-overlay",
+    "windows-middle-lit",
+    "windows-lit",
+    "window-sequence-01",
+    "window-sequence-02",
+    "window-sequence-03",
+    "window-sequence-final",
+    "window-final-glow"
+  ],
+  "tempos": {
+    "traffic": 0,
+    "people": 80,
+    "streetLead": 80,
+    "zoom": 1250,
+    "sign": 3600,
+    "rise": 4100,
+    "light01": 13650,
+    "light02": 15150,
+    "light03": 16650,
+    "finalLight": 19300,
+    "title": 22050,
+    "complete": 22350
+  }
+}
