@@ -135,6 +135,7 @@ let menuItems = [];
 let hierarchyLevels = [];
 let openingIds = [];
 let openingTimeline = {};
+let abertura_pessoas = {};
 
 async function loadJson(path) {
   const response = await fetch(path, { cache: "no-cache" });
@@ -189,6 +190,7 @@ async function loadContent() {
 
   openingIds = abertura.camadas;
   openingTimeline = abertura.tempos;
+  abertura_pessoas = abertura.pessoas || {};
 
   incidentScenes = {
     ALEX: cenaAlex,
@@ -401,7 +403,7 @@ const templates = {
 
           <p>
             No topo da presidência, cobrando clareza nos resultados
-            antes da reunião das 09h.
+            antes da reunião de amanhã, às 09h.
           </p>
         </button>
       </div>
@@ -753,7 +755,13 @@ const templates = {
         para descobrir o outro lado da mesma decisão.
       </p>
 
-      <button data-menu>↻ VOLTAR AO MENU</button>
+      <div class="ending-actions">
+        <button class="ending-primary" data-switch-protagonist>
+          ▶ JOGAR COM ${protagonist === "ALEX" ? "EDUARDO" : "ALEX"}
+        </button>
+
+        <button data-menu>↻ VOLTAR AO MENU</button>
+      </div>
     </div>
   `
 };
@@ -776,6 +784,9 @@ const views = [
 
 function stopOpening() {
   openingLoadToken += 1;
+
+  peopleClock?.stop();
+  peopleClock = null;
 
   openingTimers.forEach(clearTimeout);
   openingTimers = [];
@@ -881,6 +892,186 @@ function advanceDialogue() {
 
 
 // ---------------------------------------------------------------
+// RELÓGIO DAS PESSOAS DA ABERTURA
+// As animações dos pedestres (SMIL) são convertidas para um relógio próprio
+// em JavaScript. Assim dá para desacelerar ou parar só as pessoas (ex.: no
+// zoom e no estalo do letreiro) sem afetar carros, câmera ou letreiro.
+// Configuração em data/abertura.json → "pessoas".
+// ---------------------------------------------------------------
+function parseSmilTime(value) {
+  if (!value) return 0;
+  const match = String(value).trim().match(/^(-?[\d.]+)(ms|s)?$/);
+  if (!match) return 0;
+  const number = Number(match[1]);
+  return match[2] === "ms" ? number / 1000 : number;
+}
+
+function interpolateKeys(keyTimes, values, t) {
+  if (values.length === 1) return values[0];
+
+  let index = 0;
+  while (index < keyTimes.length - 2 && t > keyTimes[index + 1]) index += 1;
+
+  const t0 = keyTimes[index];
+  const t1 = keyTimes[index + 1];
+  const local = t1 > t0 ? Math.min(1, Math.max(0, (t - t0) / (t1 - t0))) : 0;
+  const a = values[index];
+  const b = values[index + 1];
+
+  return a.map((value, i) => value + (b[i] - value) * local);
+}
+
+function polylineFrom(path) {
+  const numbers = (path.match(/-?[\d.]+/g) || []).map(Number);
+  const points = [];
+  for (let i = 0; i + 1 < numbers.length; i += 2) points.push([numbers[i], numbers[i + 1]]);
+
+  const lengths = [0];
+  for (let i = 1; i < points.length; i += 1) {
+    const [x0, y0] = points[i - 1];
+    const [x1, y1] = points[i];
+    lengths.push(lengths[i - 1] + Math.hypot(x1 - x0, y1 - y0));
+  }
+
+  return { points, lengths, total: lengths[lengths.length - 1] || 1 };
+}
+
+function pointAlong(line, fraction) {
+  const distance = Math.min(1, Math.max(0, fraction)) * line.total;
+  let i = 1;
+  while (i < line.lengths.length - 1 && line.lengths[i] < distance) i += 1;
+
+  const d0 = line.lengths[i - 1];
+  const d1 = line.lengths[i];
+  const local = d1 > d0 ? (distance - d0) / (d1 - d0) : 0;
+  const [x0, y0] = line.points[i - 1];
+  const [x1, y1] = line.points[i] || line.points[i - 1];
+
+  return [x0 + (x1 - x0) * local, y0 + (y1 - y0) * local];
+}
+
+function createPeopleClock(root) {
+  const tracks = [];
+
+  root.querySelectorAll("animate, animateTransform, animateMotion").forEach(node => {
+    const target = node.parentElement;
+    if (!target) return;
+
+    const dur = parseSmilTime(node.getAttribute("dur"));
+    if (!dur) return;
+
+    const kind = node.localName;
+    const rawValues = (node.getAttribute("values") || "").split(";").map(v => v.trim()).filter(Boolean);
+    const values = rawValues.map(v => v.split(/[\s,]+/).map(Number));
+    const keyTimesAttr = node.getAttribute("keyTimes");
+
+    const evenly = count => Array.from({ length: count }, (_, i) => (count > 1 ? i / (count - 1) : 0));
+
+    const track = {
+      kind,
+      target,
+      attribute: node.getAttribute("attributeName"),
+      type: node.getAttribute("type"),
+      dur,
+      begin: parseSmilTime(node.getAttribute("begin")),
+      values,
+      keyTimes: keyTimesAttr ? keyTimesAttr.split(";").map(Number) : evenly(values.length)
+    };
+
+    if (kind === "animateMotion") {
+      track.line = polylineFrom(node.getAttribute("path") || "");
+      const keyPoints = node.getAttribute("keyPoints");
+      track.keyPoints = keyPoints ? keyPoints.split(";").map(v => [Number(v)]) : null;
+      track.keyTimes = keyTimesAttr ? keyTimesAttr.split(";").map(Number) : [0, 1];
+    }
+
+    tracks.push(track);
+    node.remove();
+  });
+
+  const clock = {
+    time: 0,
+    rate: 1,
+    ramp: null,
+    frame: null,
+    last: null,
+
+    apply() {
+      for (const track of tracks) {
+        const local = (((clock.time - track.begin) % track.dur) + track.dur) % track.dur;
+        const t = local / track.dur;
+
+        if (track.kind === "animateMotion") {
+          const fraction = track.keyPoints
+            ? interpolateKeys(track.keyTimes, track.keyPoints, t)[0]
+            : t;
+          const [x, y] = pointAlong(track.line, fraction);
+          track.target.setAttribute("transform", `translate(${x.toFixed(2)} ${y.toFixed(2)})`);
+          continue;
+        }
+
+        const value = interpolateKeys(track.keyTimes, track.values, t);
+
+        if (track.kind === "animate") {
+          track.target.setAttribute(track.attribute, value[0].toFixed(3));
+        } else if (track.type === "rotate") {
+          track.target.setAttribute("transform", `rotate(${value.map(v => v.toFixed(2)).join(" ")})`);
+        } else if (track.type === "translate") {
+          track.target.setAttribute("transform", `translate(${value[0].toFixed(2)} ${(value[1] ?? 0).toFixed(2)})`);
+        } else if (track.type === "scale") {
+          track.target.setAttribute("transform", `scale(${value[0].toFixed(3)} ${(value[1] ?? value[0]).toFixed(3)})`);
+        }
+      }
+    },
+
+    // Muda a velocidade das pessoas de forma gradual (ease-out).
+    setRate(target, duration = 0) {
+      if (duration <= 0) {
+        clock.rate = target;
+        clock.ramp = null;
+        return;
+      }
+
+      clock.ramp = { from: clock.rate, to: target, start: performance.now(), duration };
+    },
+
+    start() {
+      clock.stop();
+      clock.last = performance.now();
+
+      const tick = now => {
+        const dt = Math.min(0.1, (now - clock.last) / 1000);
+        clock.last = now;
+
+        if (clock.ramp) {
+          const p = Math.min(1, (now - clock.ramp.start) / clock.ramp.duration);
+          const eased = 1 - Math.pow(1 - p, 3);
+          clock.rate = clock.ramp.from + (clock.ramp.to - clock.ramp.from) * eased;
+          if (p >= 1) clock.ramp = null;
+        }
+
+        clock.time += dt * clock.rate;
+        clock.apply();
+        clock.frame = requestAnimationFrame(tick);
+      };
+
+      clock.apply();
+      clock.frame = requestAnimationFrame(tick);
+    },
+
+    stop() {
+      if (clock.frame) cancelAnimationFrame(clock.frame);
+      clock.frame = null;
+    }
+  };
+
+  clock.apply();
+  return clock;
+}
+
+let peopleClock = null;
+
+// ---------------------------------------------------------------
 // PRÉ-CARREGAMENTO DA INTRO
 // Na tela inicial: baixa e pré-renderiza a fachada (SVG da abertura) e
 // carrega os áudios da intro. A mensagem para começar só aparece quando
@@ -969,6 +1160,10 @@ function parseOpeningSvg(source) {
   svg.classList.add("opening-art-svg");
   svg.setAttribute("aria-hidden", "true");
   svg.setAttribute("focusable", "false");
+
+  // Pedestres passam a ser movidos pelo relógio das pessoas.
+  const people = svg.querySelector("#layer-people");
+  svg.__peopleClock = people ? createPeopleClock(people) : null;
 
   return svg;
 }
@@ -1662,6 +1857,19 @@ function bind() {
       });
     });
 
+  // Última tela: joga a mesma história pelo outro protagonista.
+  viewport
+    .querySelector("[data-switch-protagonist]")
+    ?.addEventListener("click", () => {
+      sounds.advance();
+
+      protagonist = protagonist === "ALEX" ? "EDUARDO" : "ALEX";
+      dialogueStep = 0;
+      selected = 1;
+
+      setScreen(7);
+    });
+
   viewport
     .querySelectorAll("[data-next]")
     .forEach(button => {
@@ -1798,6 +2006,16 @@ async function startOpening() {
 
     const get = id => svg.querySelector(`#${id}`);
 
+    peopleClock?.stop();
+    peopleClock = svg.__peopleClock || null;
+    peopleClock?.setRate(1);
+    peopleClock?.start();
+
+    const peopleCfg = Object.assign(
+      { desacelerar_ms: 1800, velocidade_no_zoom: 0.15, parar_no_estalo: true, parar_ms: 220 },
+      abertura_pessoas
+    );
+
     const missing = openingIds.filter(
       id => !get(id)
     );
@@ -1920,6 +2138,9 @@ async function startOpening() {
       () => {
         begin("opening-zoom-translate");
         begin("opening-zoom-in");
+
+        // Pessoas desaceleram bastante a partir do zoom.
+        peopleClock?.setRate(peopleCfg.velocidade_no_zoom, peopleCfg.desacelerar_ms);
       }
     );
 
@@ -1977,6 +2198,11 @@ async function startOpening() {
         later(() => {
           pararSomRua();
           tocarRachadura();
+
+          // No estalo da rachadura, as pessoas param.
+          if (peopleCfg.parar_no_estalo) {
+            peopleClock?.setRate(0, peopleCfg.parar_ms);
+          }
         }, 190);
       }
     );

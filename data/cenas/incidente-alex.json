@@ -22,7 +22,7 @@
       "id": "fala-01",
       "quem": "LIDERANÇA // CHAT INTERNO",
       "tipo": "message",
-      "texto": "Alex, preciso do relatório de margem de cartões fechado até as 08h. O Eduardo vai apresentar na reunião das 09h.",
+      "texto": "Alex, preciso do relatório de margem de cartões fechado até o fim do dia. O Eduardo vai apresentar amanhã, na reunião das 09h.",
       "camera": "monitor",
       "proximo": "fala-02"
     },
@@ -54,7 +54,7 @@
       "pista": "fonte-nao-validada",
       "fala": {
         "quem": "ALEX // EXAMINA",
-        "texto": "DIVERGÊNCIA DE ORIGEM. A fonte dos dados de cartões não foi validada desde as 08:12. A queda de 18,4% pode não ser real."
+        "texto": "DIVERGÊNCIA DE ORIGEM. O alerta disparou às 08:12: a fonte dos dados de cartões não foi validada. A queda de 18,4% pode não ser real."
       }
     },
     {

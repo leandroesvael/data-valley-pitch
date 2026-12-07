@@ -24,7 +24,7 @@
       "id": "fala-01",
       "quem": "CONSELHO // MENSAGEM DIRETA",
       "tipo": "message",
-      "texto": "Eduardo, a reunião com os acionistas começa em 30 minutos. Precisamos do seu parecer sobre a queda da margem de cartões.",
+      "texto": "Eduardo, a reunião com os acionistas é amanhã, às 09h. Precisamos do seu parecer sobre a queda da margem de cartões.",
       "camera": "eduardo",
       "proximo": "fala-02"
     },
@@ -32,7 +32,7 @@
       "id": "fala-02",
       "quem": "SISTEMA EXECUTIVO // ALERTA",
       "tipo": "system",
-      "texto": "O relatório que sustentará a reunião de hoje ainda não foi liberado.",
+      "texto": "Já é noite e o relatório que sustentará a reunião de amanhã ainda não foi liberado.",
       "camera": "sala",
       "proximo": "fala-03"
     },
@@ -54,7 +54,7 @@
       "pista": "relatorio-nao-liberado",
       "fala": {
         "quem": "EDUARDO // EXAMINA",
-        "texto": "A pauta da reunião das 09:00. O espaço do relatório de margem de cartões continua em branco."
+        "texto": "A pauta da reunião de amanhã, às 09:00. O espaço do relatório de margem de cartões continua em branco."
       }
     },
     {

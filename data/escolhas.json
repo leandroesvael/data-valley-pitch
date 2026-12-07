@@ -4,7 +4,7 @@
     {
       "chave": "A",
       "titulo": "Corrigir e entregar",
-      "detalhe": "Altera os valores diretamente para cumprir o prazo de amanhã.",
+      "detalhe": "Altera os valores diretamente para entregar ainda hoje.",
       "consequencia": {
         "manchete": "O prazo foi cumprido.",
         "base": "Alex corrige os totais diretamente e entrega o relatório a tempo.",

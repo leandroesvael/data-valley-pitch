@@ -410,3 +410,10 @@
 .start-screen[data-ready="false"] strong,
 .start-screen[data-ready="false"] .start-sub { visibility: hidden; }
 .start-screen[data-ready="true"] .preload { opacity: .45; }
+
+/* Encerramento: jogar com o outro protagonista + voltar ao menu */
+.ending-actions { display: flex; justify-content: center; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 2vh; }
+.ending-actions button { border: 1px solid var(--line); background: none; color: var(--muted); padding: 12px 20px; font: 700 11px ui-monospace, monospace; letter-spacing: .1em; cursor: pointer; transition: .2s ease; }
+.ending-actions button:hover { color: var(--ink); border-color: var(--muted); }
+.ending-actions .ending-primary { border-color: var(--cyan); color: var(--cyan); background: rgba(101, 213, 207, .08); }
+.ending-actions .ending-primary:hover { background: var(--cyan); color: #000; }

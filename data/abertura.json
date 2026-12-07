@@ -34,5 +34,12 @@
     "finalLight": 19300,
     "title": 22050,
     "complete": 22350
+  },
+  "pessoas": {
+    "_notas": "Ritmo dos pedestres. 'velocidade_no_zoom': fração da velocidade normal a partir do zoom (1 = normal, 0 = parado), alcançada em 'desacelerar_ms'. 'parar_no_estalo': param de vez no estalo da rachadura, em 'parar_ms'.",
+    "velocidade_no_zoom": 0.15,
+    "desacelerar_ms": 1800,
+    "parar_no_estalo": true,
+    "parar_ms": 220
   }
 }
