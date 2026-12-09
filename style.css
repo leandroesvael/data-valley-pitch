@@ -423,7 +423,7 @@
    CELULAR / TOQUE
    --------------------------------------------------------------- */
 html, body { height: 100%; }
-.stage { height: 100vh; height: 100dvh; }
+.stage { height: 100vh; height: 100dvh; height: var(--app-height, 100dvh); }
 [data-input="touch"] button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 [data-input="touch"] .vn-art-container .hotspot-mark { animation-duration: 2.6s; }
 
@@ -505,4 +505,17 @@ html, body { height: 100%; }
   .opening-title .massive { font-size: clamp(36px, min(8.4vw, 20vh), 128px) !important; }
   .opening-title { top: 14vh !important; }
   .opening-skip { padding: 10px 14px; }
+}
+
+/* Abertura: botão de acessar o menu sempre visível quando liberado,
+   fora das bordas do sistema (barra de navegação, recorte da câmera). */
+.opening-skip {
+  right: max(3vw, calc(env(safe-area-inset-right, 0px) + 14px));
+  bottom: max(3vh, calc(env(safe-area-inset-bottom, 0px) + 14px));
+  z-index: 3;
+}
+.opening-skip.ready { opacity: 1 !important; animation: none !important; }
+header, footer {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
 }

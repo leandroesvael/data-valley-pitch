@@ -32,6 +32,28 @@ async function prepareMobileSession() {
   } catch {}
 }
 
+// Altura real da tela: no celular a área útil muda ao entrar/sair de tela
+// cheia ou ao esconder a barra do navegador. Recalcula e força o redesenho
+// do que está posicionado na borda (ex.: botão de acessar o menu na abertura).
+function syncAppHeight() {
+  document.documentElement.style.setProperty("--app-height", `${window.innerHeight}px`);
+
+  const skip = document.querySelector(".opening-skip.ready");
+
+  if (skip) {
+    skip.style.transform = "translateZ(0)";
+    requestAnimationFrame(() => { skip.style.transform = ""; });
+  }
+}
+
+syncAppHeight();
+["resize", "orientationchange", "fullscreenchange", "webkitfullscreenchange"]
+  .forEach(type => window.addEventListener(type, () => {
+    syncAppHeight();
+    setTimeout(syncAppHeight, 250);
+  }));
+window.visualViewport?.addEventListener("resize", syncAppHeight);
+
 function unlockAudio(list) {
   try { audioCtx.resume?.(); } catch {}
 
@@ -2502,11 +2524,21 @@ function unlockOpening() {
 
   if (root) {
     root.dataset.openingReady = "true";
+
+    // No toque, qualquer ponto da tela também leva ao menu quando liberado
+    // (garantia caso o botão fique atrás de uma barra do sistema).
+    if (isTouchDevice) {
+      root.addEventListener("click", event => {
+        if (event.target.closest(".opening-skip")) return;
+        goMenu();
+      }, { once: true });
+    }
   }
 
   if (button) {
     button.disabled = false;
     button.classList.add("ready");
+    syncAppHeight();
 
     button.addEventListener(
       "click",
