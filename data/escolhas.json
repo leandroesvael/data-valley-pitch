@@ -1,5 +1,5 @@
 {
-  "_notas": "Opções por protagonista. 'consequencia' alimenta a tela de resultado; 'impactos' são pares [indicador, seta].",
+  "_notas": "Opções por protagonista. 'consequencia' alimenta a tela de resultado. 'impactos': [indicador, seta (↑ sobe / ↓ desce), efeito ('positivo' ou 'negativo'), intensidade 1–3]. A cor vem do EFEITO, não da seta: 'Risco Futuro ↑' é negativo. Classificação inicial: revisar.",
   "ALEX": [
     {
       "chave": "A",
@@ -10,10 +10,30 @@
         "base": "Alex corrige os totais diretamente e entrega o relatório a tempo.",
         "topo": "Eduardo entra na reunião com números aparentemente coerentes.",
         "impactos": [
-          ["Prazo", "↑"],
-          ["Governança", "↓"],
-          ["Confiança", "↓"],
-          ["Risco Futuro", "↑"]
+          [
+            "Prazo",
+            "↑",
+            "positivo",
+            2
+          ],
+          [
+            "Governança",
+            "↓",
+            "negativo",
+            3
+          ],
+          [
+            "Confiança",
+            "↓",
+            "negativo",
+            2
+          ],
+          [
+            "Risco Futuro",
+            "↑",
+            "negativo",
+            3
+          ]
         ]
       }
     },
@@ -26,10 +46,30 @@
         "base": "A origem do problema foi encontrada e evitou um reprocessamento crítico.",
         "topo": "Eduardo entra na reunião sem o número fechado, mas descobre uma brecha operacional.",
         "impactos": [
-          ["Prazo", "↓"],
-          ["Governança", "↑"],
-          ["Conhecimento", "↑"],
-          ["Pressão", "↑"]
+          [
+            "Prazo",
+            "↓",
+            "negativo",
+            2
+          ],
+          [
+            "Governança",
+            "↑",
+            "positivo",
+            3
+          ],
+          [
+            "Conhecimento",
+            "↑",
+            "positivo",
+            2
+          ],
+          [
+            "Pressão",
+            "↑",
+            "negativo",
+            2
+          ]
         ]
       }
     },
@@ -42,10 +82,30 @@
         "base": "Alex aciona a liderança e recusa-se a alterar a base sem autorização.",
         "topo": "A decisão subiu na hierarquia e mobilizou a gestão para explicar os dados.",
         "impactos": [
-          ["Colaboração", "↑"],
-          ["Transparência", "↑"],
-          ["Autonomia", "↓"],
-          ["Prazo", "↓"]
+          [
+            "Colaboração",
+            "↑",
+            "positivo",
+            2
+          ],
+          [
+            "Transparência",
+            "↑",
+            "positivo",
+            2
+          ],
+          [
+            "Autonomia",
+            "↓",
+            "negativo",
+            1
+          ],
+          [
+            "Prazo",
+            "↓",
+            "negativo",
+            1
+          ]
         ]
       }
     }
@@ -60,10 +120,30 @@
         "base": "Na ponta, a operação é obrigada a maquiar divergências para cumprir ordens do topo.",
         "topo": "Eduardo apresenta o resultado aos investidores, ignorando o risco técnico embutido.",
         "impactos": [
-          ["Prazo", "↑"],
-          ["Governança", "↓"],
-          ["Confiança", "↓"],
-          ["Risco Futuro", "↑"]
+          [
+            "Prazo",
+            "↑",
+            "positivo",
+            2
+          ],
+          [
+            "Governança",
+            "↓",
+            "negativo",
+            3
+          ],
+          [
+            "Confiança",
+            "↓",
+            "negativo",
+            2
+          ],
+          [
+            "Risco Futuro",
+            "↑",
+            "negativo",
+            3
+          ]
         ]
       }
     },
@@ -76,10 +156,30 @@
         "base": "A engenharia recebe ordem direta para auditar cada camada até achar a falha original.",
         "topo": "Eduardo assume o desgaste com os acionistas, mas garante total governança nos dados.",
         "impactos": [
-          ["Prazo", "↓"],
-          ["Governança", "↑"],
-          ["Conhecimento", "↑"],
-          ["Pressão", "↑"]
+          [
+            "Prazo",
+            "↓",
+            "negativo",
+            2
+          ],
+          [
+            "Governança",
+            "↑",
+            "positivo",
+            3
+          ],
+          [
+            "Conhecimento",
+            "↑",
+            "positivo",
+            2
+          ],
+          [
+            "Pressão",
+            "↑",
+            "negativo",
+            2
+          ]
         ]
       }
     },
@@ -92,10 +192,30 @@
         "base": "A equipe ganha margem para revisar os scripts sem o peso imediato da reunião.",
         "topo": "Eduardo adia a definição estratégica, transmitindo cautela (ou hesitação) ao conselho.",
         "impactos": [
-          ["Colaboração", "↑"],
-          ["Transparência", "↑"],
-          ["Autonomia", "↓"],
-          ["Prazo", "↓"]
+          [
+            "Colaboração",
+            "↑",
+            "positivo",
+            2
+          ],
+          [
+            "Transparência",
+            "↑",
+            "positivo",
+            1
+          ],
+          [
+            "Autonomia",
+            "↓",
+            "negativo",
+            1
+          ],
+          [
+            "Prazo",
+            "↓",
+            "negativo",
+            2
+          ]
         ]
       }
     }

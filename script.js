@@ -120,7 +120,23 @@ const sounds = {
     );
   },
 
-  typewriter: () => playBeep(1200, 0.02, "square", 0.015)
+  typewriter: () => playBeep(1200, 0.02, "square", 0.015),
+
+  // Retorno da tela de consequência
+  gain: () => {
+    playBeep(660, 0.09, "triangle", 0.05);
+    setTimeout(() => playBeep(990, 0.14, "triangle", 0.045), 70);
+  },
+
+  loss: () => {
+    playBeep(130, 0.22, "sawtooth", 0.05);
+    setTimeout(() => playBeep(95, 0.26, "square", 0.03), 40);
+  },
+
+  balance: (score) => {
+    const chord = score > 0 ? [523, 659, 784] : score < 0 ? [196, 233, 277] : [392, 494, 587];
+    chord.forEach((f, i) => setTimeout(() => playBeep(f, 0.5, "sine", 0.035), i * 60));
+  }
 };
 
 // --- ARQUIVOS DE ÁUDIO ---
@@ -642,71 +658,71 @@ const templates = {
     const key = currentChoices[selected]?.key || "B";
     const result = consequencesByCharacter[protagonist][key];
 
-    const impactsHtml = result.impacts
-      ? `
-        <div
-          style="
-            margin-top:24px;
-            border-top:1px solid var(--line);
-            padding-top:16px;
-          "
-        >
+    // Impactos: [indicador, seta, efeito, intensidade]. A cor vem do efeito.
+    const impacts = (result.impacts || []).map(([metric, arrow, effect, level]) => ({
+      metric,
+      arrow,
+      positive: effect ? effect === "positivo" : arrow === "↑",
+      level: Math.max(1, Math.min(3, Number(level) || 2))
+    }));
+
+    const gains = impacts.filter(i => i.positive);
+    const losses = impacts.filter(i => !i.positive);
+    const score = gains.reduce((t, i) => t + i.level, 0) - losses.reduce((t, i) => t + i.level, 0);
+
+    const card = (impact, index) => `
+      <article
+        class="impact-card ${impact.positive ? "gain" : "loss"}"
+        data-reveal
+        data-sound="${impact.positive ? "gain" : "loss"}"
+        style="--n:${index}"
+      >
+        <span class="impact-tag">${impact.positive ? "▲ GANHO" : "▼ PERDA"}</span>
+        <strong>${impact.metric}</strong>
+        <span class="impact-arrow" aria-label="${impact.arrow === "↑" ? "sobe" : "desce"}">${impact.arrow}</span>
+        <span class="impact-meter" aria-label="intensidade ${impact.level} de 3">
+          ${[1, 2, 3].map(n => `<i class="${n <= impact.level ? "on" : ""}"></i>`).join("")}
+        </span>
+      </article>
+    `;
+
+    const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+    const verdict = score > 0 ? "SALDO POSITIVO" : score < 0 ? "SALDO NEGATIVO" : "SALDO EQUILIBRADO";
+
+    const impactsHtml = impacts.length ? `
+      <section class="impact-panel">
+        <div class="impact-head">
+          <span>IMPACTOS SISTÊMICOS</span>
           <span
-            style="
-              font:700 10px ui-monospace,monospace;
-              color:var(--muted);
-              letter-spacing:.14em;
-              display:block;
-              margin-bottom:12px;
-            "
+            class="impact-balance ${score > 0 ? "up" : score < 0 ? "down" : "even"}"
+            data-reveal
+            data-sound="balance"
+            data-score="${score}"
           >
-            IMPACTOS SISTÊMICOS
+            ${plural(gains.length, "GANHO", "GANHOS")} · ${plural(losses.length, "PERDA", "PERDAS")} — ${verdict}
           </span>
+        </div>
 
-          <div
-            style="
-              display:grid;
-              grid-template-columns:repeat(2,1fr);
-              gap:8px;
-              font:700 12px ui-monospace,monospace;
-            "
-          >
-            ${result.impacts.map(([metric, trend]) => `
-              <div
-                style="
-                  display:flex;
-                  justify-content:space-between;
-                  background:rgba(16,27,30,.65);
-                  padding:8px 12px;
-                  border:1px solid var(--line);
-                "
-              >
-                <span style="color:var(--muted)">
-                  ${metric}
-                </span>
+        <div class="impact-columns">
+          <div class="impact-col gains">
+            <h4>O QUE MELHOROU</h4>
+            ${gains.map(card).join("") || '<p class="impact-empty">Nenhum ganho.</p>'}
+          </div>
 
-                <span
-                  style="
-                    color:${trend === "↑"
-                      ? "var(--cyan)"
-                      : "var(--red)"};
-                  "
-                >
-                  ${trend}
-                </span>
-              </div>
-            `).join("")}
+          <div class="impact-col losses">
+            <h4>O QUE PIOROU</h4>
+            ${losses.map(card).join("") || '<p class="impact-empty">Nenhuma perda.</p>'}
           </div>
         </div>
-      `
-      : "";
+      </section>
+    ` : "";
 
     return `
       <div class="consequences narrative-result">
         <div class="result-title">
           <div>
             ${eye("06 // CONSEQUÊNCIA")}
-            <h2>${result.headline}</h2>
+            <h2 data-reveal>${result.headline}</h2>
           </div>
 
           <p>
@@ -715,14 +731,14 @@ const templates = {
         </div>
 
         <div class="consequence-path">
-          <article class="at-base">
+          <article class="at-base" data-reveal>
             <small>NA BASE</small>
             <p>${result.base}</p>
           </article>
 
-          <i>↑</i>
+          <i data-reveal>↑</i>
 
-          <article class="at-top">
+          <article class="at-top" data-reveal>
             <small>NO TOPO</small>
             <p>${result.top}</p>
           </article>
@@ -730,7 +746,7 @@ const templates = {
 
         ${impactsHtml}
 
-        <blockquote>
+        <blockquote data-reveal>
           Não existe apenas uma resposta técnica.<br>
           <strong>Existem consequências humanas.</strong>
         </blockquote>
@@ -1332,6 +1348,92 @@ async function startPreload() {
 }
 
 // ---------------------------------------------------------------
+// REVELAÇÃO DA CONSEQUÊNCIA
+// Título → base → seta → topo → impactos (um a um, ganhos antes das
+// perdas) → balanço → frase final, com som de retorno em cada impacto.
+// Toque/Enter durante a sequência mostra tudo de uma vez.
+// ---------------------------------------------------------------
+let revealTimers = [];
+let revealRunning = false;
+
+function clearReveal() {
+  revealTimers.forEach(clearTimeout);
+  revealTimers = [];
+  revealRunning = false;
+}
+
+function showRevealItem(item, withSound = true) {
+  if (item.classList.contains("shown")) return;
+
+  item.classList.add("shown");
+
+  if (!withSound) return;
+
+  const kind = item.dataset.sound;
+
+  if (kind === "gain") sounds.gain();
+  else if (kind === "loss") sounds.loss();
+  else if (kind === "balance") sounds.balance(Number(item.dataset.score));
+}
+
+function finishReveal() {
+  const root = viewport.querySelector(".narrative-result");
+  if (!root) return;
+
+  clearReveal();
+  root.querySelectorAll("[data-reveal]").forEach(item => showRevealItem(item, false));
+  root.dataset.revealing = "false";
+}
+
+function startReveal() {
+  const root = viewport.querySelector(".narrative-result");
+  if (!root) return;
+
+  clearReveal();
+
+  const items = [...root.querySelectorAll("[data-reveal]")];
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (reduced) {
+    items.forEach(item => showRevealItem(item, false));
+    const balance = root.querySelector(".impact-balance");
+    if (balance) sounds.balance(Number(balance.dataset.score));
+    return;
+  }
+
+  // Ordem: título, base, seta, topo, cartões (na ordem da tela), balanço, frase.
+  const cards = items.filter(i => i.classList.contains("impact-card"));
+  const balance = items.find(i => i.classList.contains("impact-balance"));
+  const head = items.filter(i => !cards.includes(i) && i !== balance && i.tagName !== "BLOCKQUOTE");
+  const tail = items.filter(i => i.tagName === "BLOCKQUOTE");
+  const sequence = [
+    ...head.map(item => [item, 420]),
+    ...cards.map(item => [item, 360]),
+    ...(balance ? [[balance, 520]] : []),
+    ...tail.map(item => [item, 500])
+  ];
+
+  root.dataset.revealing = "true";
+  revealRunning = true;
+
+  let at = 250;
+
+  sequence.forEach(([item, gap]) => {
+    revealTimers.push(setTimeout(() => showRevealItem(item, true), at));
+    at += gap;
+  });
+
+  revealTimers.push(setTimeout(() => {
+    revealRunning = false;
+    root.dataset.revealing = "false";
+  }, at));
+
+  root.addEventListener("click", () => {
+    if (revealRunning) finishReveal();
+  });
+}
+
+// ---------------------------------------------------------------
 // MOTOR DE CENA
 // A arte da cena fica na tela entre as falas; cada fala só troca a caixa
 // de diálogo e a câmera. As câmeras têm nome e vêm do arquivo da cena
@@ -1728,6 +1830,7 @@ async function loadHierarchyBuilding() {
 
 function render() {
   stopTypewriter();
+  clearReveal();
 
   stage.className = `stage s${screen}`;
   viewport.innerHTML = views[screen]();
@@ -1738,6 +1841,10 @@ function render() {
 
   if (screen === 6) {
     loadHierarchyBuilding();
+  }
+
+  if (screen === 9) {
+    startReveal();
   }
 
   if (screen === 7) {
@@ -2571,6 +2678,16 @@ window.addEventListener("keydown", event => {
 
     sounds.advance();
     setScreen(1);
+    return;
+  }
+
+  // Consequência em revelação: Enter/Espaço/→ mostram tudo de uma vez.
+  if (
+    screen === 9 &&
+    revealRunning &&
+    ["Enter", " ", "ArrowRight"].includes(event.key)
+  ) {
+    finishReveal();
     return;
   }
 

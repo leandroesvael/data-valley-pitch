@@ -519,3 +519,100 @@ header, footer {
   padding-left: env(safe-area-inset-left, 0px);
   padding-right: env(safe-area-inset-right, 0px);
 }
+
+
+/* ---------------------------------------------------------------
+   CONSEQUÊNCIA: ganhos e perdas com destaque e revelação em sequência
+   --------------------------------------------------------------- */
+:root { --gain: #7ff0e6; --gain-bg: #0b2a2b; --loss: #ff8f86; --loss-bg: #2c1214; }
+
+.narrative-result [data-reveal] { opacity: 0; transform: translateY(10px); transition: opacity .35s ease, transform .35s ease; }
+.narrative-result [data-reveal].shown { opacity: 1; transform: none; }
+.narrative-result .consequence-path > i[data-reveal].shown { animation: pathPulse .9s ease 1; }
+@keyframes pathPulse { 0%, 100% { color: var(--cyan); text-shadow: none; } 50% { color: #fff; text-shadow: 0 0 14px var(--cyan); } }
+
+.impact-panel { margin-top: 3.2vh; border-top: 1px solid var(--line); padding-top: 14px; }
+.impact-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; font: 700 11px ui-monospace, monospace; letter-spacing: .14em; color: var(--muted); }
+.impact-balance { padding: 6px 12px; border: 1px solid var(--line); color: var(--ink); }
+.impact-balance.up { border-color: var(--gain); color: var(--gain); background: var(--gain-bg); }
+.impact-balance.down { border-color: var(--loss); color: var(--loss); background: var(--loss-bg); }
+.impact-balance.even { border-color: var(--gold); color: var(--gold); }
+
+.impact-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.impact-col { display: flex; flex-direction: column; gap: 8px; }
+.impact-col h4 { margin: 0 0 2px; font: 700 10px ui-monospace, monospace; letter-spacing: .18em; }
+.impact-col.gains h4 { color: var(--gain); }
+.impact-col.losses h4 { color: var(--loss); }
+.impact-empty { color: var(--muted); font-size: 13px; margin: 6px 0; }
+
+.impact-card {
+  display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 12px;
+  padding: 10px 14px; border: 1px solid; border-left-width: 4px;
+  font: 700 13px ui-monospace, monospace; letter-spacing: .06em;
+}
+.impact-card strong { font-size: 15px; color: #fff; letter-spacing: .02em; }
+.impact-card .impact-tag { font-size: 10px; letter-spacing: .14em; padding: 3px 6px; }
+.impact-card .impact-arrow { font-size: 20px; line-height: 1; }
+.impact-card .impact-meter { display: flex; gap: 3px; }
+.impact-card .impact-meter i { width: 10px; height: 10px; border: 1px solid currentColor; opacity: .35; transform: scaleY(.4); transition: transform .3s ease .15s, opacity .3s ease .15s; }
+.impact-card.shown .impact-meter i.on { opacity: 1; background: currentColor; transform: none; }
+.impact-card.shown .impact-meter i:not(.on) { transform: none; }
+
+.impact-card.gain { color: var(--gain); background: var(--gain-bg); border-color: rgba(127, 240, 230, .55); }
+.impact-card.gain .impact-tag { background: var(--gain); color: #032120; }
+.impact-card.loss { color: var(--loss); background: var(--loss-bg); border-color: rgba(255, 143, 134, .55); }
+.impact-card.loss .impact-tag { background: var(--loss); color: #2a0806; }
+.impact-card.gain.shown { animation: gainGlow .7s ease 1; }
+.impact-card.loss.shown { animation: lossShake .38s ease 1; }
+@keyframes gainGlow { 0% { box-shadow: 0 0 0 rgba(127, 240, 230, 0); } 40% { box-shadow: 0 0 22px rgba(127, 240, 230, .35); } 100% { box-shadow: 0 0 0 rgba(127, 240, 230, 0); } }
+@keyframes lossShake { 0%, 100% { translate: 0; } 25% { translate: -4px 0; } 50% { translate: 3px 0; } 75% { translate: -2px 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .narrative-result [data-reveal] { transition: none; }
+  .impact-card.shown { animation: none !important; }
+}
+@media (max-width: 600px) { .impact-columns { grid-template-columns: 1fr; } }
+@media (orientation: landscape) and (max-height: 500px) {
+  .impact-panel { margin-top: 10px; padding-top: 8px; }
+  .impact-card { padding: 6px 10px; gap: 8px; }
+  .impact-card strong { font-size: 13px; }
+}
+
+/* Consequência: compacta para caber sem rolagem */
+.narrative-result .result-title { margin-bottom: 2.6vh; }
+.narrative-result .result-title h2 { margin: 1.5vh 0 12px; }
+.narrative-result .consequence-path article { min-height: 0; padding: 18px 22px; }
+.narrative-result .consequence-path p { margin-top: 12px; }
+.narrative-result > blockquote { margin-top: 2.4vh; }
+@media (max-height: 760px) {
+  .narrative-result .eye { margin-bottom: 8px; }
+  .narrative-result .result-title h2 { font-size: clamp(30px, 4vw, 56px); margin-top: 0; }
+  .narrative-result .consequence-path p { font-size: clamp(16px, 1.5vw, 22px); }
+  .narrative-result .consequence-path article { padding: 14px 18px; }
+  .impact-panel { margin-top: 2vh; padding-top: 10px; }
+  .impact-card { padding: 7px 12px; }
+  .impact-col { gap: 6px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .narrative-result .eye { display: none; }
+  .narrative-result .result-title { margin-bottom: 8px; }
+  .narrative-result .result-title h2 { font-size: 22px; margin: 0 0 6px; }
+  .narrative-result .consequence-path { gap: 8px; }
+  .narrative-result .consequence-path article { padding: 8px 10px; }
+  .narrative-result .consequence-path small { font-size: 9px; }
+  .narrative-result .consequence-path p { font-size: 12px; margin-top: 4px; }
+  .impact-head { margin-bottom: 6px; font-size: 9px; }
+  .impact-balance { padding: 3px 8px; }
+  .impact-col { gap: 4px; }
+  .impact-col h4 { font-size: 9px; }
+  .impact-card { padding: 4px 8px; gap: 6px; font-size: 11px; }
+  .impact-card strong { font-size: 12px; }
+  .impact-card .impact-tag { font-size: 8px; padding: 2px 4px; }
+  .impact-card .impact-arrow { font-size: 14px; }
+  .impact-card .impact-meter i { width: 8px; height: 8px; }
+  .narrative-result > blockquote { margin-top: 8px; font-size: 12px; }
+}
+@media (orientation: landscape) and (max-height: 380px) {
+  .narrative-result .consequence-path small { display: none; }
+  .narrative-result .consequence-path p { margin-top: 0; }
+}
