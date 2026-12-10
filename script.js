@@ -788,6 +788,21 @@ const templates = {
           LEANDRO<br>
           <span>ESVAEL</span>
         </h2>
+
+        <a
+          class="studio-link"
+          href="https://stone-and-tale.itch.io/"
+          target="_blank"
+          rel="noopener"
+          aria-label="Stone and Tale: outros jogos do autor (abre em nova aba)"
+        >
+          <img src="img/stone-and-tale.png" alt="" width="44" height="44">
+          <span>
+            <small>UM JOGO</small>
+            <strong>STONE AND TALE</strong>
+            <em>OUTROS JOGOS DO AUTOR ↗</em>
+          </span>
+        </a>
       </div>
 
       <div class="file">
@@ -2702,6 +2717,9 @@ function unlockOpening() {
 }
 
 window.addEventListener("keydown", event => {
+  // Link focado (ex.: página do estúdio): Enter abre o link e não avança a tela.
+  if (event.key === "Enter" && event.target.closest?.("a[href]")) return;
+
   if (
     [
       "ArrowDown",
