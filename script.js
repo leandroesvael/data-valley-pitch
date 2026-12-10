@@ -595,8 +595,6 @@ const templates = {
 
           <div class="vn-controls">
             <small id="vn-step">${stepLabel()}</small>
-
-            <button data-vn-next class="vn-btn">${buttonLabel()}</button>
           </div>
         </div>
       </div>
@@ -1481,12 +1479,11 @@ function showSceneStep({ typed = true } = {}) {
   const box = document.getElementById("vn-dialogue-box");
   const sender = document.getElementById("vn-sender");
   const step = document.getElementById("vn-step");
-  const button = viewport.querySelector("[data-vn-next]");
 
   if (box) box.className = `vn-dialogue-box ${current.type}`;
   if (sender) sender.textContent = current.sender;
   if (step) step.textContent = stepLabel();
-  if (button) button.textContent = buttonLabel();
+  updateNextLabel();
 
   applyCamera(current.camera);
 
@@ -1529,28 +1526,39 @@ function stepLabel() {
   return clues.length ? `${base} · PISTAS ${found}/${clues.length}` : base;
 }
 
-function buttonLabel() {
-  if (inspecting) return "VOLTAR À CENA →";
+// Texto do botão AVANÇAR da barra no incidente (o painel não tem mais
+// botão próprio). "wait" = falta pista: o botão fica em tom de espera.
+function nextButtonState() {
+  if (screen !== 7) return { label: "AVANÇAR", wait: false };
+  if (inspecting) return { label: "VOLTAR À CENA", wait: false };
 
   const isLast = dialogueStep === currentSequence().length - 1;
 
-  if (!isLast) return hint("AVANÇAR [ESPAÇO] →", "AVANÇAR →");
+  if (!isLast) return { label: "AVANÇAR", wait: false };
 
   return missingClues().length
-    ? "EXAMINE A CENA ◇"
-    : "IR PARA A ESCOLHA →";
+    ? { label: "EXAMINE A CENA", wait: true }
+    : { label: "IR PARA A ESCOLHA", wait: false };
+}
+
+function updateNextLabel() {
+  const button = footer.querySelector(".tb-next");
+  if (!button) return;
+
+  const { label, wait } = nextButtonState();
+  button.querySelector("span").textContent = label;
+  button.classList.toggle("wait", wait);
 }
 
 function showInspection({ quem, tipo, texto, camera }) {
   const box = document.getElementById("vn-dialogue-box");
   const sender = document.getElementById("vn-sender");
   const step = document.getElementById("vn-step");
-  const button = viewport.querySelector("[data-vn-next]");
 
   if (box) box.className = `vn-dialogue-box ${tipo || "inspect"}`;
   if (sender) sender.textContent = quem || "";
   if (step) step.textContent = stepLabel();
-  if (button) button.textContent = buttonLabel();
+  updateNextLabel();
   if (camera) applyCamera(camera);
 
   startTypewriter(texto);
@@ -1867,29 +1875,40 @@ function renderFooter() {
     ? "data-vn-footer-next"
     : "data-next";
 
-  footer.innerHTML = `
-    <button data-menu>← MENU</button>
+  const step = screen - 2;
+  const total = 10;
+  const speaker = muted
+    ? '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z"/><path d="M11 6l4 4M15 6l-4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>'
+    : '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z"/><path d="M11 5.5q2 2.5 0 5M13 3.5q3.5 4.5 0 9" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
 
-    <div class="progress">
-      ${Array.from(
-        { length: 10 },
-        (_, index) => `
-          <i class="${index < screen - 2 ? "on" : ""}"></i>
-        `
-      ).join("")}
+  footer.innerHTML = `
+    <div class="tb-left">
+      <button class="tb-start" data-menu aria-label="Menu">
+        <i class="tb-logo" aria-hidden="true"></i><span>MENU</span>
+      </button>
+      <button class="tb-back" data-prev aria-label="Voltar">
+        <b aria-hidden="true">‹</b><span>VOLTAR</span>
+      </button>
     </div>
 
-    <span>${labels[screen]}</span>
+    <div class="tb-task" aria-label="Etapa ${step} de ${total}">
+      <b>${String(step).padStart(2, "0")}</b>
+      <span>${labels[screen]}</span>
+      <div class="progress">
+        ${Array.from({ length: total }, (_, i) => `<i class="${i < step ? "on" : ""}"></i>`).join("")}
+      </div>
+    </div>
 
-    <button data-sound>
-      ${muted ? "SOM OFF" : "SOM ON"}
-    </button>
-
-    ${isTouchDevice ? "" : "<button data-menu>M MENU</button>"}
-
-    <button ${enterActionAttr}>
-      ${hint("ENTER AVANÇAR →", "AVANÇAR →")}
-    </button>
+    <div class="tb-tray">
+      <button class="tb-sound ${muted ? "off" : ""}" data-sound aria-label="${muted ? "Som desligado" : "Som ligado"}">
+        ${speaker}<span>${muted ? "SOM OFF" : "SOM ON"}</span>
+      </button>
+      <button class="tb-next ${nextButtonState().wait ? "wait" : ""}" ${enterActionAttr}>
+        <span>${nextButtonState().label}</span>
+        ${isTouchDevice ? "" : "<kbd>ENTER</kbd>"}
+        <b aria-hidden="true">▸</b>
+      </button>
+    </div>
   `;
 }
 
@@ -1902,6 +1921,15 @@ function bindFooter() {
       button.addEventListener("click", () => {
         sounds.click();
         goMenu();
+      });
+    });
+
+  footer
+    .querySelectorAll("[data-prev]")
+    .forEach(button => {
+      button.addEventListener("click", () => {
+        sounds.click();
+        previous();
       });
     });
 
@@ -2100,6 +2128,22 @@ function back() {
   } else {
     setScreen(Math.max(0, screen - 1));
   }
+}
+
+// Volta uma etapa (no diálogo, volta uma fala).
+function previous() {
+  if (screen === 7 && dialogueStep > 0) {
+    dialogueStep -= 1;
+    render();
+    return;
+  }
+
+  if (screen <= 3) {
+    goMenu();
+    return;
+  }
+
+  setScreen(screen - 1);
 }
 
 function next() {
