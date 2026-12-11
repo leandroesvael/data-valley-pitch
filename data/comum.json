@@ -11,8 +11,8 @@
     "A escolha",
     "Consequência",
     "Como funciona",
-    "Sobre o autor",
-    "Encerramento"
+    "Encerramento",
+    "Sobre o autor"
   ],
   "menu": [
     {
@@ -43,7 +43,7 @@
     {
       "label": "SOBRE O CRIADOR",
       "detail": "Arquivo do criador.",
-      "target": 11
+      "target": 12
     }
   ],
   "hierarquia": [

@@ -467,31 +467,11 @@ const templates = {
       </h2>
 
       <div class="character-select">
-        <button
-          data-protagonist="ALEX"
-          class="${protagonist === "ALEX" ? "selected" : ""}"
-        >
-          <small>BASE // PRIMEIRO EMPREGO</small>
-          <strong>ALEX</strong>
-
-          <p>
-            Na base da engenharia, lidando com inconsistências
-            técnicas e a pressão do prazo.
-          </p>
-        </button>
-
-        <button
-          data-protagonist="EDUARDO"
-          class="${protagonist === "EDUARDO" ? "selected" : ""}"
-        >
-          <small>TOPO // MAIOR APOSTA</small>
-          <strong>EDUARDO</strong>
-
-          <p>
-            No topo da presidência, cobrando clareza nos resultados
-            antes da reunião de amanhã, às 09h.
-          </p>
-        </button>
+        ${["ALEX", "EDUARDO"].map(who => characterCard(who, {
+          attr: "data-protagonist",
+          selected: protagonist === who,
+          played: played.has(who)
+        })).join("")}
       </div>
 
       <div class="confirm-row">
@@ -820,22 +800,12 @@ const templates = {
     </div>
   `,
 
-  ending: () => `
+  ending: () => {
+    const other = protagonist === "ALEX" ? "EDUARDO" : "ALEX";
+    const both = played.has("ALEX") && played.has("EDUARDO");
+
+    return `
     <div class="ending">
-      <div class="axis">
-        <span>
-          ALEX<br>
-          <small>BASE</small>
-        </span>
-
-        <i></i>
-
-        <span>
-          EDUARDO<br>
-          <small>TOP</small>
-        </span>
-      </div>
-
       ${eye("DATA VALLEY")}
 
       <h2>
@@ -844,26 +814,118 @@ const templates = {
       </h2>
 
       <p>
-        Você vivenciou esta história pelo ponto de vista de
-        <strong>${protagonist}</strong>.<br>
-
-        Experimente jogar no papel de
-        <strong>
-          ${protagonist === "ALEX" ? "EDUARDO" : "ALEX"}
-        </strong>
-        para descobrir o outro lado da mesma decisão.
+        ${both
+          ? "Você viu <strong>os dois lados</strong> da mesma decisão."
+          : `Você viveu esta história como <strong>${protagonist}</strong>.<br>
+             Agora veja a mesma decisão pelo outro lado, com <strong>${other}</strong>.`}
       </p>
 
-      <div class="ending-actions">
-        <button class="ending-primary" data-switch-protagonist>
-          ▶ JOGAR COM ${protagonist === "ALEX" ? "EDUARDO" : "ALEX"}
-        </button>
+      <div class="character-select ending-cards">
+        ${["ALEX", "EDUARDO"].map(who => characterCard(who, {
+          attr: "data-ending-pick",
+          selected: endingPick === who,
+          played: played.has(who),
+          cta: !played.has(who) ? "A MESMA DECISÃO, DO OUTRO LADO" : ""
+        })).join("")}
+      </div>
 
-        <button data-menu>↻ VOLTAR AO MENU</button>
+      <div class="ending-actions">
+        <button class="ending-end ${endingPick === "END" ? "selected" : ""}" data-ending-pick="END">
+          ENCERRAR ›
+        </button>
       </div>
     </div>
-  `
+  `;
+  }
 };
+
+// ---------------------------------------------------------------
+// PERSONAGENS JOGADOS E CARTÕES
+// O mesmo cartão aparece na escolha do protagonista e no encerramento.
+// "played" guarda (na sessão) quem já chegou à consequência.
+// ---------------------------------------------------------------
+const CHARACTER_CARDS = {
+  ALEX: {
+    tag: "BASE // PRIMEIRO EMPREGO",
+    text: "Na base da engenharia, lidando com inconsistências técnicas e a pressão do prazo.",
+    src: "alex-pondering.svg",
+    crop: "150 85 600 180"
+  },
+  EDUARDO: {
+    tag: "TOPO // MAIOR APOSTA",
+    text: "No topo da presidência, cobrando clareza nos resultados antes da reunião de amanhã, às 09h.",
+    src: "eduardo-pondering.svg",
+    crop: "0 85 600 180"
+  }
+};
+
+const played = new Set((() => {
+  try { return JSON.parse(sessionStorage.getItem("dv-played") || "[]"); } catch { return []; }
+})());
+
+function markPlayed(who) {
+  played.add(who);
+  try { sessionStorage.setItem("dv-played", JSON.stringify([...played])); } catch {}
+}
+
+// No encerramento: "ALEX", "EDUARDO" ou "END" (encerrar e ir ao criador).
+let endingPick = "END";
+
+function defaultEndingPick() {
+  const other = protagonist === "ALEX" ? "EDUARDO" : "ALEX";
+  return played.has(other) ? "END" : other;
+}
+
+function characterCard(who, { attr, selected, played: done, cta = "" }) {
+  const card = CHARACTER_CARDS[who];
+
+  return `
+    <button ${attr}="${who}" class="char-card ${selected ? "selected" : ""} ${done ? "played" : ""}">
+      <svg class="char-thumb" viewBox="${card.crop}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <image href="${card.src}" width="800" height="450"/>
+      </svg>
+
+      <span class="char-body">
+        <small>${card.tag}</small>
+        ${done ? '<em class="char-seal">✓ JOGADO</em>' : ""}
+        <strong>${who}</strong>
+        <p>${cta && selected ? `<b>${cta}</b>` : card.text}</p>
+      </span>
+    </button>
+  `;
+}
+
+function playAs(who) {
+  protagonist = who;
+  dialogueStep = 0;
+  selected = 1;
+  track("dv_jogar_de_novo", { dv_protagonista: who });
+  setScreen(7);
+}
+
+function endingAction() {
+  if (endingPick === "END") {
+    setScreen(12);
+    return;
+  }
+
+  playAs(endingPick);
+}
+
+function cycleEndingPick(step) {
+  const order = ["ALEX", "EDUARDO", "END"];
+  endingPick = order[(order.indexOf(endingPick) + step + order.length) % order.length];
+  sounds.click();
+  render();
+}
+
+// Eventos para o Google Tag Manager (dataLayer). Sem a tag, não faz nada.
+function track(event, data = {}) {
+  try {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ event, ...data });
+  } catch {}
+}
 
 const views = [
   templates.start,
@@ -877,8 +939,8 @@ const views = [
   templates.choice,
   templates.result,
   templates.how,
-  templates.creator,
-  templates.ending
+  templates.ending,
+  templates.creator
 ];
 
 function stopOpening() {
@@ -1544,6 +1606,13 @@ function stepLabel() {
 // Texto do botão AVANÇAR da barra no incidente (o painel não tem mais
 // botão próprio). "wait" = falta pista: o botão fica em tom de espera.
 function nextButtonState() {
+  if (screen === 11) {
+    return endingPick === "END"
+      ? { label: "ENCERRAR", wait: false }
+      : { label: `JOGAR COM ${endingPick}`, wait: false };
+  }
+
+  if (screen === 12) return { label: "VOLTAR AO MENU", wait: false };
   if (screen !== 7) return { label: "AVANÇAR", wait: false };
   if (inspecting) return { label: "VOLTAR À CENA", wait: false };
 
@@ -2080,18 +2149,29 @@ function bind() {
       });
     });
 
-  // Última tela: joga a mesma história pelo outro protagonista.
+  // Encerramento: 1º clique destaca; clique no destacado joga/encerra.
   viewport
-    .querySelector("[data-switch-protagonist]")
-    ?.addEventListener("click", () => {
-      sounds.advance();
+    .querySelectorAll("[data-ending-pick]")
+    .forEach(button => {
+      button.addEventListener("click", () => {
+        const pick = button.dataset.endingPick;
 
-      protagonist = protagonist === "ALEX" ? "EDUARDO" : "ALEX";
-      dialogueStep = 0;
-      selected = 1;
+        if (pick === "END" || pick === endingPick) {
+          sounds.advance();
+          endingPick = pick;
+          endingAction();
+          return;
+        }
 
-      setScreen(7);
+        sounds.click();
+        endingPick = pick;
+        render();
+      });
     });
+
+  viewport
+    .querySelector(".studio-link")
+    ?.addEventListener("click", () => track("dv_link_estudio"));
 
   viewport
     .querySelectorAll("[data-next]")
@@ -2119,7 +2199,16 @@ function setScreen(value) {
     stopOpening();
   }
 
+  if (value === 9) markPlayed(protagonist);
+  if (value === 11) endingPick = defaultEndingPick();
+
   screen = value;
+
+  track("dv_tela", {
+    dv_tela: labels[value],
+    dv_numero: value,
+    dv_protagonista: protagonist
+  });
 
   if (screen !== 1) {
     openingReady = false;
@@ -2173,8 +2262,17 @@ function next() {
   if (screen === 8) {
     decision =
       choicesByCharacter[protagonist][selected].key;
+
+    track("dv_decisao", { dv_protagonista: protagonist, dv_decisao: decision });
   }
 
+  // Encerramento: joga com o outro lado ou encerra (vai ao criador).
+  if (screen === 11) {
+    endingAction();
+    return;
+  }
+
+  // Criador é a última tela.
   if (screen === 12) {
     goMenu();
     return;
@@ -2741,6 +2839,13 @@ window.addEventListener("keydown", event => {
     sounds.advance();
     setScreen(1);
     return;
+  }
+
+  // Encerramento: setas trocam o destaque; Enter/Espaço executa.
+  if (screen === 11) {
+    if (["ArrowRight", "ArrowDown"].includes(event.key)) { cycleEndingPick(1); return; }
+    if (["ArrowLeft", "ArrowUp"].includes(event.key)) { cycleEndingPick(-1); return; }
+    if (["Enter", " "].includes(event.key)) { sounds.advance(); endingAction(); return; }
   }
 
   // Consequência em revelação: Enter/Espaço/→ mostram tudo de uma vez.

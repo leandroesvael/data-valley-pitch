@@ -719,3 +719,50 @@ footer .tb-next.wait:hover { background: rgba(208, 168, 93, .22); color: #f0d49c
   .creator .file > p { padding: 7px 0; font-size: 11px; }
   .creator .file blockquote { font-size: 13px; margin-top: 10px; }
 }
+
+/* ---------------------------------------------------------------
+   CARTÃO DE PERSONAGEM (escolha do protagonista e encerramento)
+   --------------------------------------------------------------- */
+.character-select .char-card { padding: 0; overflow: hidden; display: flex; flex-direction: column; position: relative; }
+.char-card .char-thumb { display: block; width: 100%; height: clamp(64px, 17vh, 170px); background: #0b1416; border-bottom: 1px solid var(--line); filter: saturate(.55) brightness(.7); transition: filter .25s ease; }
+.char-card.selected .char-thumb, .char-card:hover .char-thumb { filter: none; }
+.char-card .char-body { display: block; padding: clamp(12px, 1.8vw, 26px); }
+.char-card .char-seal { position: absolute; top: 10px; right: 10px; padding: 4px 8px; font: 700 10px ui-monospace, monospace; font-style: normal; letter-spacing: .14em; color: #032120; background: var(--cyan); border-radius: 2px; }
+.char-card.played:not(.selected) { opacity: .62; }
+.char-card.played:not(.selected) .char-seal { background: #2b4244; color: #b4c6c4; }
+.char-card p b { color: var(--cyan); font: 700 13px ui-monospace, monospace; letter-spacing: .12em; }
+
+/* Encerramento: cartões no centro, encerrar discreto */
+.ending h2 { font-size: clamp(34px, min(5vw, 8vh), 84px); }
+.ending > p { margin-top: 2.4vh; }
+.ending .ending-cards { margin: 3vh auto 0; max-width: 820px; text-align: left; }
+.ending .ending-cards .char-thumb { height: clamp(56px, 14vh, 140px); }
+.ending .ending-end { min-width: 160px; }
+.ending .ending-end.selected { border-color: var(--cyan); color: var(--cyan); background: rgba(101, 213, 207, .08); }
+
+@media (max-height: 760px) {
+  .char-card .char-body { padding: 12px 16px; }
+  .character-select .char-card strong { font-size: clamp(24px, 2.6vw, 40px); margin-bottom: 4px; }
+  .character-select .char-card p { font-size: 13px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .char-card .char-thumb, .ending .ending-cards .char-thumb { height: 52px; }
+  .char-card .char-body { padding: 8px 12px; }
+  .char-card .char-seal { top: 6px; right: 6px; font-size: 8px; padding: 2px 5px; }
+  .char-card p b { font-size: 10px; }
+  .ending h2 { font-size: 26px; }
+  .ending > p { margin-top: 6px; font-size: 12px; }
+  .ending .ending-cards { margin-top: 8px; }
+  .ending .ending-cards p { display: none; }
+  .ending-actions { margin-top: 8px; }
+  .ending-actions button { padding: 8px 14px; }
+}
+@media (orientation: landscape) and (max-height: 380px) {
+  .char-card .char-thumb, .ending .ending-cards .char-thumb { height: 40px; }
+  .perspective-screen .char-card p { display: none; }
+}
+.ending .ending-end.selected { background: rgba(101, 213, 207, .14); box-shadow: 0 0 18px rgba(101, 213, 207, .25); color: #dffaf8; }
+@media (orientation: landscape) and (max-height: 420px) {
+  .perspective-screen .char-card .char-thumb { height: 40px; }
+  .perspective-screen .char-card p { font-size: 11px; line-height: 1.3; }
+}
